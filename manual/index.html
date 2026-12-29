@@ -3303,7 +3303,7 @@ add({
         drawSM(g, BN, [{ from: 'OFF', to: 'ON', bend: .25 }, { from: 'ON', to: 'OFF', bend: .25 }], bl, null);
         K.led(g, 470, 146, 12, bl === 'ON', C.buzz); K.text(g, 'DO2', 490, 146, { size: 11, color: C.text3 });
         g.strokeStyle = C.line; g.beginPath(); g.moveTo(10, 96); g.lineTo(550, 96); g.stroke();
-        msg.set(mode === 'sm' ? 'Both machines advance on every pass. BLINK keeps its 300 ms rhythm whatever DRIVE is doing.' : (blinkRan ? 'The blink code runs once per cycle, between the waits.' : `BLINK is frozen. \`loop()\` is stuck inside ${pc === 'wait' ? 'the while() waiting for switch 4' : 'a delay()'} and never reaches the blink code.`), mode === 'sm' ? 'good' : 'bad');
+        msg.set(mode === 'sm' ? 'Both machines advance on every pass. BLINK keeps its 300 ms rhythm whatever DRIVE is doing.' : (blinkRan ? 'The blink code runs once per cycle, between the waits.' : `BLINK is blocked. \`loop()\` is waiting inside ${pc === 'wait' ? 'the while() waiting for switch 4' : 'a delay()'} and never reaches the blink code.`), mode === 'sm' ? 'good' : 'bad');
       },
     };
   },
@@ -3485,7 +3485,7 @@ void loop() {
 }
 `,
   script: [{ ref: 'match', t: 1, input: 'B4', action: 'pulse', dur: 300 }, { ref: 'match', t: 2, input: 'B4', action: 'pulse', dur: 300 }],
-  scriptNote: 'Contact bounce is on by default in the sandbox, so this sketch sees real bounce.',
+  scriptNote: 'Contact bounce is on by default in the sandbox, so this sketch reads contact bounce.',
   builder: {
     text: 'Two tools: the **Debounce switches** setting filters every switch, and the **for** time on a Switch or Track condition requires the input to hold. The pattern below counts presses that hold for 20 ms with the global debounce turned off.',
     make: G => G.example('Pattern: held-for debounce', 'Counts switch 4 presses that stay closed for 20 ms. The global debounce setting is off, so the held-for time does the filtering.', {
@@ -4519,7 +4519,7 @@ A.contact = function (box, K) {
     line(g, [[hx, hy], [tx, ty]], '#7a4a12', 5); dot(g, hx, hy, 6, '#7a4a12'); dot(g, tx, ty, 7, '#EAAA00', '#7a4a12');
     dot(g, tx, 108, 7, '#d3d7dd', '#1a1a1a'); dot(g, tx, 175, 7, '#d3d7dd', '#1a1a1a');
     line(g, [[tx + 8, 108], [350, 108]], '#5a616c', 3); line(g, [[tx + 8, 175], [350, 175]], '#5a616c', 3); line(g, [[hx, hy + 6], [hx, 226]], '#5a616c', 3);
-    K.text(g, 'NC', 312, 95, { size: 14, weight: 700, color: nc ? C.navy : C.text3 }); K.text(g, 'NO', 312, 190, { size: 14, weight: 700, color: nc ? C.text3 : C.navy }); K.text(g, 'COM', 90, 216, { size: 14, weight: 700, color: C.navy });
+    K.text(g, 'NC', 302, 95, { size: 14, weight: 700, color: nc ? C.navy : C.text3 }); K.text(g, 'NO', 302, 190, { size: 14, weight: 700, color: nc ? C.text3 : C.navy }); K.text(g, 'COM', 90, 216, { size: 14, weight: 700, color: C.navy });
     // board
     g.fillStyle = '#0e2f4f'; K.rr(g, 470, 60, 130, 190, 12); g.fill();
     const yy = nc ? 108 : 175, sig = [[tx + 7, yy], [470, yy]], gnd = [[hx, 226], [hx, 238], [470, 238]];

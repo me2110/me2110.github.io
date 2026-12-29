@@ -233,7 +233,7 @@ A.contact = function (box, K) {
     line(g, [[hx, hy], [tx, ty]], '#7a4a12', 5); dot(g, hx, hy, 6, '#7a4a12'); dot(g, tx, ty, 7, '#EAAA00', '#7a4a12');
     dot(g, tx, 108, 7, '#d3d7dd', '#1a1a1a'); dot(g, tx, 175, 7, '#d3d7dd', '#1a1a1a');
     line(g, [[tx + 8, 108], [350, 108]], '#5a616c', 3); line(g, [[tx + 8, 175], [350, 175]], '#5a616c', 3); line(g, [[hx, hy + 6], [hx, 226]], '#5a616c', 3);
-    K.text(g, 'NC', 312, 95, { size: 14, weight: 700, color: nc ? C.navy : C.text3 }); K.text(g, 'NO', 312, 190, { size: 14, weight: 700, color: nc ? C.text3 : C.navy }); K.text(g, 'COM', 90, 216, { size: 14, weight: 700, color: C.navy });
+    K.text(g, 'NC', 302, 95, { size: 14, weight: 700, color: nc ? C.navy : C.text3 }); K.text(g, 'NO', 302, 190, { size: 14, weight: 700, color: nc ? C.text3 : C.navy }); K.text(g, 'COM', 90, 216, { size: 14, weight: 700, color: C.navy });
     // board
     g.fillStyle = '#0e2f4f'; K.rr(g, 470, 60, 130, 190, 12); g.fill();
     const yy = nc ? 108 : 175, sig = [[tx + 7, yy], [470, yy]], gnd = [[hx, 226], [hx, 238], [470, 238]];

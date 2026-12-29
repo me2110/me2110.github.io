@@ -71,6 +71,8 @@ module.exports = {
     ['Break the switch, then add the timeout', 'Simulate a failed switch, then add the timeout'],
     ['Motor 2 keeps driving against the end of travel, and nothing in the sketch will ever change that.', 'Motor 2 continues to drive against the end of travel, and the sketch has no exit condition.'],
     ['The timeout fired. Motor 2 is off, the fault is printed, and the run ends in a known state.', 'The timeout expired. Motor 2 is off, the fault is printed, and the run ends in a defined state.'],
+    ['BLINK is frozen. \\`loop()\\` is stuck inside', 'BLINK is blocked. \\`loop()\\` is waiting inside'],
+    ['so this sketch sees real bounce.', 'so this sketch reads contact bounce.'],
   ],
   library: [
     ['before the sketch sees a press.', 'to the response to a press.'],
