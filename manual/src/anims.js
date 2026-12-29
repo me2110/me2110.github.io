@@ -163,7 +163,7 @@ A.solenoid = function (box, K) {
 // ---------------------------------------------------------------- valve and cylinder
 A.valve = function (box, K) {
   const C = K.C, cv = K.canvas(620, 330), msg = K.msg(), call = K.call(); let on = 0, x = 0, n = 0, s = 0, vent = 0, counted = false;
-  const AIR = '#e08a2e', force = k => Math.max(0, 170 - 17 * (k - 1));
+  const AIR = '#2f6db5', force = k => Math.max(0, 170 - 17 * (k - 1));
   const sN = K.stat('Strokes used'), sF = K.stat('Force of this stroke'), sX = K.stat('Next stroke');
   const b = K.btn('Turn DO1 on', () => { if (!on && n >= 10) return; on = 1 - on; if (on) { n++; } else vent = 700; upd(); }, 'primary');
   box.append(call.el, cv.el, K.row(b, K.btn('Refill the tank', () => { n = 0; on = 0; upd(); })), K.stats(sN, sF, sX), msg.el);
@@ -176,7 +176,7 @@ A.valve = function (box, K) {
     const g = cv.ctx; cv.clear(); const left = 1 - n / 10, P = '#1a1a1a';
     const tube = (pts, live) => { line(g, pts, '#c7ccd2', 11); line(g, pts, live ? AIR : '#f3f5f7', 6); };
     tube([[176, 78], [262, 78]], left > 0 || on); tube([[362, 78], [420, 78], [420, 226], [360, 226]], on); tube([[312, 110], [312, 140]], !on && vent > 0);
-    g.fillStyle = '#f3f5f7'; K.rr(g, 26, 44, 150, 68, 30); g.fill(); g.save(); K.rr(g, 26, 44, 150, 68, 30); g.clip(); g.fillStyle = 'rgba(224,138,46,.55)'; g.fillRect(26, 44 + 68 * (1 - left), 150, 68 * left); g.restore(); g.strokeStyle = P; g.lineWidth = 2; K.rr(g, 26, 44, 150, 68, 30); g.stroke();
+    g.fillStyle = '#f3f5f7'; K.rr(g, 26, 44, 150, 68, 30); g.fill(); g.save(); K.rr(g, 26, 44, 150, 68, 30); g.clip(); g.fillStyle = 'rgba(47,109,181,.4)'; g.fillRect(26, 44 + 68 * (1 - left), 150, 68 * left); g.restore(); g.strokeStyle = P; g.lineWidth = 2; K.rr(g, 26, 44, 150, 68, 30); g.stroke();
     K.text(g, 'Tank', 101, 78, { size: 15, weight: 700, align: 'center', color: C.text });
     // valve body with its internal path
     g.fillStyle = '#fff'; K.rr(g, 262, 46, 100, 64, 6); g.fill(); g.stroke(); g.fillStyle = on ? '#EAAA00' : '#444b53'; K.rr(g, 284, 12, 56, 34, 5); g.fill(); g.stroke();
@@ -186,7 +186,7 @@ A.valve = function (box, K) {
     K.text(g, 'Valve', 374, 40, { size: 15, weight: 700, color: C.text });
     // cylinder: the port is at the right, the rod leaves at the left
     const cx = 170, cw = 190, cy = 196, ch = 60, st = 100, pis = cx + cw - 22 - x * st;
-    g.fillStyle = '#fff'; g.fillRect(cx, cy, cw, ch); g.fillStyle = 'rgba(224,138,46,.4)'; if (x > .01) g.fillRect(pis + 10, cy, cx + cw - pis - 10, ch);
+    g.fillStyle = '#fff'; g.fillRect(cx, cy, cw, ch); g.fillStyle = 'rgba(47,109,181,.35)'; if (x > .01) g.fillRect(pis + 10, cy, cx + cw - pis - 10, ch);
     const coil = [], c0 = cx + 4, c1 = pis - 2; for (let k = 0; k <= 14; k++) coil.push([c0 + (c1 - c0) * k / 14, k % 2 ? cy + 8 : cy + ch - 8]); line(g, coil, '#8a929b', 2);
     g.fillStyle = '#aeb5bd'; g.fillRect(pis - 150, cy + ch / 2 - 6, 152, 12); g.strokeRect(pis - 150, cy + ch / 2 - 6, 152, 12); g.fillStyle = '#444b53'; g.fillRect(pis, cy + 2, 10, ch - 4);
     g.strokeStyle = P; g.strokeRect(cx, cy, cw, ch); g.fillStyle = C.navy; g.fillRect(pis - 160, cy + 8, 12, ch - 16);

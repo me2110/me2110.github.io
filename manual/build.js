@@ -41,7 +41,9 @@ for (const f in images) if (!used.has(f)) delete images[f]; for (const f of used
 const swap = (s, a, b) => { need(s.includes(a), a); return s.split(a).join(b); };
 const lib = swap(swap(R(sb, 'src/learn_lib.js'), 'robot.debounceInputs(10); ', 'robot.debounceInputs(15); '), 'must hold steady 10 ms to count', 'must hold steady 15 ms to count');
 const con = swap(swap(R(sb, 'src/learn_concepts.js'), "label: 'Debounce 10 ms'", "label: 'Debounce 15 ms'"), 'db = K.debouncer(10), N = 1500', 'db = K.debouncer(15), N = 1500');
-const js = [R(sb, 'src/board.js'), R(tk, 'src/trainer_figs.js'), R(sb, 'src/learn.js'), lib, con, highlight, trainer, S('pneumatics3d.js'), `window.ManualImages = ${JSON.stringify(images)};`, S('anims.js'), S('app.js')].map(s => '(function(){\n' + s.replace(/<\/script/gi, '<\\/script') + '\n})();').join('\n');
+// Tubing colors in every pneumatic figure: 6 mm blue, 4 mm black. The training tasks figure still has the old ones.
+const figs = swap(swap(R(tk, 'src/trainer_figs.js'), "'#7dbb52'", "'#22262b'"), "'#e08a2e'", "'#2f6db5'");
+const js = [R(sb, 'src/board.js'), figs, R(sb, 'src/learn.js'), lib, con, highlight, trainer, S('pneumatics3d.js'), `window.ManualImages = ${JSON.stringify(images)};`, S('anims.js'), S('app.js')].map(s => '(function(){\n' + s.replace(/<\/script/gi, '<\\/script') + '\n})();').join('\n');
 const rev = d => { try { return execSync('git rev-parse --short HEAD', { cwd: d }).toString().trim(); } catch (_) { return 'unknown'; } };
 const html = S('page.html').replace('<!--STAMP-->', () => `<!-- me2110-logic-sandbox ${rev(sb)}, me2110-tasks ${rev(tk)} -->`).replace('/*CSS*/', () => shared + '\n' + tcss + '\n' + S('manual.css')).replace('<!--CONTENT-->', () => content).replace('/*SCRIPTS*/', () => js);
 fs.writeFileSync(path.join(__dirname, 'index.html'), html);
