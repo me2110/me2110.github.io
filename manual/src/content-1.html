@@ -38,6 +38,7 @@
 <p>With the #3 Power Switch OFF, every sensor, motor, solenoid and valve is off, even while the Teensy runs from USB. A sensor that always reports -1, the error value, often has no 12 V supply.</p>
 <p>Switch #5, labeled for USB power, is disconnected. Its position has no effect.</p>
 <h3>Three connections that destroy parts</h3>
+<m-an k="shorts" t="Wrong and correct wiring" d="Choose a mistake, then switch to the correct wiring"></m-an>
 <table><tr><th>Mistake</th><th>Result</th></tr>
 <tr><td>12 V or 5 V on a terminal that carries a signal</td><td>The Teensy fails immediately</td></tr>
 <tr><td>3.3 V joined directly to GND (ground, the 0 V side of the supply), for example through a switch</td><td>The sensor supply shorts and its fuse opens</td></tr>

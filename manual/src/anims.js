@@ -53,6 +53,64 @@ A.io = function (box, K) {
   return { tick(dt) { s += dt * .05; if (demo) { t += dt; const v = t % 4400 > 2000 ? 1 : 0; if (v !== sw) { sw = v; say(); } } if (mot()) ang += dt * .006; pull += (sol() - pull) * Math.min(1, dt / 60); draw(); } };
 };
 
+// ---------------------------------------------------------------- three wiring mistakes, each beside its correct wiring
+A.shorts = function (box, K) {
+  const C = K.C, cv = K.canvas(620, 300), msg = K.msg(), P = '#1a1a1a', RED = '#d0281c', OK = '#0f7a43', G = '#27ae60'; let sc = 'short', wrong = true, t = 0, s = 0;
+  const seg = K.seg({ label: 'Mistake', options: [['short', '3.3 V to GND'], ['high', '12 V on a signal'], ['swap', 'Swapped 3.3 V and GND']], value: sc, on: v => { sc = v; t = 0; draw(); } });
+  const seg2 = K.seg({ label: 'Wiring', options: [[1, 'Wrong'], [0, 'Correct']], value: 1, on: v => { wrong = !!v; t = 0; draw(); } });
+  box.append(K.row(seg.el), cv.el, K.row(seg2.el), msg.el);
+  const Y = [70, 122, 174, 226];
+  const S = {
+    short: { terms: [['GND', P], ['ENCB', G], ['ENCA', G], ['3.3 V', RED]], sup: ['3.3 V supply', 3], tee: 2, w: [[3, 0], [2, 0]] },
+    high: { terms: [['12 V', RED], ['ENCB', G], ['ENCA', G], ['GND', P]], sup: ['12 V supply', 0], tee: 2, w: [[0, 2], [2, 3]] },
+    swap: { terms: [['3.3 V', RED], ['TRIG', G], ['ECHO', G], ['GND', P]], sup: ['3.3 V supply', 0], tee: 1.5 },
+  };
+  let said = '';
+  function say(x) { if (x !== said) msg.set(said = x, ''); }
+  function draw() {
+    const g = cv.ctx, k = S[sc], u = t % 4800, on = u > 1100, fail = wrong && u > 1900; cv.clear();
+    const T = (x, y, str, o) => K.text(g, str, x, y, { size: 15, weight: 600, align: 'center', color: C.text, ...o });
+    const wire = (pts, col, live, hot) => { line(g, pts, hot ? RED : col, hot ? 7 : 4); if (live) flow(g, pts, s, hot ? '#fff' : '#ffd84d', 18, 2.2); };
+    // board: the supply with its fuse, the Teensy and the terminal block
+    g.fillStyle = '#0f2d4d'; K.rr(g, 4, 20, 226, 262, 12); g.fill(); T(116, 38, 'Driver board', { color: '#fff', size: 14 });
+    const sy = Y[k.sup[1]], shorted = sc === 'short' && fail; const feed = on && !shorted;
+    line(g, [[98, sy], [206, sy]], shorted ? '#5b6876' : '#e8685e', 4); if (sc === 'short' && wrong && on && !fail) flow(g, [[98, sy], [206, sy]], s, '#fff', 18, 2.2);
+    g.fillStyle = '#e8edf3'; K.rr(g, 12, sy - 15, 92, 30, 5); g.fill(); T(58, sy, k.sup[0], { size: 13.5 });
+    g.fillStyle = shorted ? '#ffd9d5' : '#fff'; K.rr(g, 130, sy - 11, 46, 22, 4); g.fill(); g.strokeStyle = shorted ? RED : '#fff'; g.lineWidth = 2; g.stroke();
+    if (shorted) { line(g, [[134, sy], [147, sy - 3]], P, 2.4); line(g, [[159, sy + 3], [172, sy]], P, 2.4); } else line(g, [[134, sy], [172, sy]], P, 2.4);
+    T(153, sy + 24, shorted ? 'fuse blown' : 'fuse', { size: 14, color: shorted ? '#ffb3ab' : '#fff' });
+    const ty = sc === 'swap' ? 148 : Y[2], dead = sc === 'high' && fail; for (const i of sc === 'swap' ? [1, 2] : [2]) line(g, [[118, Y[i]], [206, Y[i]]], dead ? RED : G, dead ? 7 : 4);
+    g.fillStyle = dead ? '#5a5f66' : OK; K.rr(g, 24, ty - 25, 96, 50, 6); g.fill(); T(72, ty - (dead ? 9 : 0), 'Teensy', { color: '#fff', size: 16 }); if (dead) T(72, ty + 11, 'destroyed', { color: '#ffb3ab', size: 14 });
+    g.fillStyle = '#2e8f57'; K.rr(g, 198, 48, 34, 200, 4); g.fill(); k.terms.forEach(([n, c], i) => { g.fillStyle = '#d8ddd9'; g.fillRect(205, Y[i] - 10, 20, 20); line(g, [[210, Y[i]], [220, Y[i]]], '#59615c', 2.4); });
+    const lab = (i) => { const [n, c] = k.terms[i]; g.fillStyle = '#fff'; g.fillRect(238, Y[i] - 28, 50, 18); K.text(g, n, 240, Y[i] - 18, { size: 15, weight: 700, mono: true, color: c === G ? '#167a41' : c }); };
+    if (sc === 'swap') {
+      const hot = fail, map = wrong ? [3, 1, 2, 0] : [0, 1, 2, 3];
+      map.forEach((to, i) => { const p = [[232, Y[i]], [300, Y[i]], [400, Y[to]], [452, Y[to]]]; const pw = i === 0 || i === 3; wire(i === 3 ? p.slice().reverse() : p, k.terms[i][1], on && pw, on && pw && wrong); });
+      g.fillStyle = hot ? '#e8685e' : '#2f6db5'; K.rr(g, 452, 50, 112, 196, 8); g.fill(); g.strokeStyle = hot ? RED : P; g.lineWidth = 2; g.stroke(); for (const y of [98, 198]) dot(g, 526, y, 28, '#d6dae0', P);
+      k.terms.forEach(([n], i) => K.text(g, n, 458, Y[i], { size: 13, weight: 700, mono: true, color: '#fff' }));
+      T(508, 268, hot ? 'Sensor overheats' : 'Distance sensor', { size: 16, color: hot ? RED : C.text });
+      if (hot) for (const x of [462, 490, 518]) { const r = (s * .5) % 8; line(g, [[x, 42 - r], [x + 5, 34 - r], [x - 3, 26 - r], [x + 3, 18 - r]], RED, 2.6); }
+      say(wrong ? 'Wrong: 3.3 V reaches the GND pin of the sensor, and GND reaches its 3.3 V pin. Current flows backward through the sensor, which overheats and fails.' : 'Correct: each wire joins two terminals with the same name. Read both labels before tightening.');
+    } else {
+      const [a, b] = k.w[wrong ? 0 : 1], ta = 118, tb = 178, live = on && (wrong ? !shorted : true), hot = on && wrong && !shorted;
+      const pa = [[232, Y[a]], [300, Y[a]], [380, ta], [440, ta]], pb = [[440, tb], [380, tb], [300, Y[b]], [232, Y[b]]];
+      // keep the two wires from crossing: the upper terminal takes the upper lead
+      const up = Y[a] < Y[b]; if (!up) { pa[2][1] = pa[3][1] = tb; pb[0][1] = pb[1][1] = ta; }
+      wire(pa, k.terms[a][1], live, hot); wire(pb, sc === 'high' && wrong ? G : k.terms[b][1], live, hot);
+      // switch: a gap that the lever closes
+      g.fillStyle = '#eef0f3'; K.rr(g, 440, 96, 110, 104, 8); g.fill(); g.strokeStyle = P; g.lineWidth = 2; g.stroke();
+      const cc = hot ? RED : P; line(g, [[440, 118], [492, 118], [492, 128]], cc, 4); line(g, [[440, 178], [492, 178], [492, 168]], cc, 4); dot(g, 492, 128, 4.5, cc); dot(g, 492, 168, 4.5, cc); line(g, [[492, 168], on ? [492, 128] : [522, 134]], cc, 5);
+      T(495, 220, on ? 'Switch pressed' : 'Switch open', { size: 16 });
+      if (sc === 'short') say(wrong ? (shorted ? 'The fuse blew. Every part on this 3.3 V supply is now off until the fuse is replaced.' : on ? 'Pressed: 3.3 V joins GND with nothing to limit the current. This is a short circuit.' : 'Wrong: the switch sits between 3.3 V and GND. Nothing happens until it is pressed.') : 'Correct: the switch sits between a signal terminal and GND. Pressing it only pulls the signal to 0 V, so almost no current flows.');
+      else say(wrong ? (dead ? 'The Teensy is destroyed. Its signal terminals accept 3.3 V at most, and no fuse protects them.' : on ? 'Pressed: 12 V enters a signal terminal.' : 'Wrong: one side of the switch connects to 12 V and the other to a signal terminal.') : 'Correct: the switch connects only a signal terminal and GND. The 12 V terminal stays empty.');
+    }
+    k.terms.forEach((_, i) => lab(i));
+    g.fillStyle = wrong ? RED : OK; K.rr(g, 536, 4, 80, 26, 13); g.fill(); T(576, 17, wrong ? 'Wrong' : 'Correct', { color: '#fff', size: 15, weight: 700 });
+  }
+  t = 1200; draw();
+  return { tick(dt) { t += dt; s += dt * .06; draw(); } };
+};
+
 // ---------------------------------------------------------------- how a robot works: read, decide, act, repeat
 A.robot = function (box, K) {
   const C = K.C, cv = K.canvas(620, 336), msg = K.msg(), LIM = 20, FAR = 56, V = .0032; // V: cm per ms
