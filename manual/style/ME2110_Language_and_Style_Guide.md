@@ -171,7 +171,7 @@ The online manual reads this table when it is built. Selecting an underlined ter
 - Debounce window: 15 ms.
 - G (BSPP) threads seal on a ring and never take tape. Only the 1/4 NPT valve ports take tape. Never write a general rule about tape.
 - 6 mm tubing is blue (`#2e8fd6`). 4 mm tubing is black (`#23282e`).
-- Never show or recommend the needle valve.
+- The needle valve may be shown, but always with its risk: it vents air to create the proportional drop in pressure, so the tank empties sooner.
 - Do not name specific competition tasks. Robots are powered and plugged into the track in setup.
 - Write "identify a trade-off." Present options and their trade-offs, not one approved design.
 

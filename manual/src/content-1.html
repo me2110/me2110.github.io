@@ -48,8 +48,8 @@
 <h3>Wiring faults that damage components</h3>
 <m-an k="shorts" t="Incorrect and correct wiring" d="Select a fault, then compare it with the correct wiring"></m-an>
 <table><tr><th>Wiring fault</th><th>Result</th></tr>
-<tr><td>12 V or 5 V connected to a signal terminal</td><td>The Teensy fails immediately</td></tr>
-<tr><td>3.3 V connected directly to GND, for example through a switch</td><td>A short circuit opens the fuse, and the sensors on that supply lose power</td></tr>
+<tr><td>12 V or 5 V connected to a signal terminal</td><td>The Teensy fails immediately, and its status LED no longer turns on. See <a href="#led-diagnosis">Diagnosis by status LED</a>.</td></tr>
+<tr><td>3.3 V connected directly to GND, for example through a switch</td><td>A short circuit opens the fuse. The sensors on that supply lose power, and the status LED for the supply turns off</td></tr>
 <tr><td>3.3 V and GND reversed at a sensor</td><td>The sensor overheats and fails</td></tr></table>
 <h3>Emergency stop</h3>
 <p>The #3 Power Switch is the emergency stop. It disconnects 12 V power from the motors, solenoids and valves. <a href="#outputs-gate">Competition mode</a> also turns the outputs off when a match ends, but it is a software function and is not a safety device. Turn the #3 Power Switch OFF before reaching into a mechanism.</p>

@@ -105,18 +105,83 @@ function liveTool() {
 
 // ------------------------------------------------------------------ fuses. Position on the drawing follows the fuse map.
 const FUSES = [['F1', 'Power 1: the Teensy, sensors, solenoids and valves', '3 A', 'PWR_1', 'LEDs 1, position 1'], ['F2', 'Power 2: the motor drivers', '4 A', 'PWR_2', 'LEDs 1, position 2'], ['F3', 'Teensy supply', '1 A', 'PWR_TEENSY', 'LEDs 1, position 3'], ['F4', 'L298 logic supply', '1.5 A', 'PWR_L298', 'LEDs 1, position 4'], ['F5', 'Motor 1', '3 A', null, 'None'], ['F6', 'Motor 2', '3 A', null, 'None'], ['F7', '5 V supply for the MOSFET gates (DO1 to DO4)', '1.5 A', 'PWR_GATE', 'LEDs 3, position 1'], ['F8', '3.3 V supply for the encoder', '250 mA', 'PWR_ENC', 'LEDs 3, position 2'], ['F9', '3.3 V supply for the ultrasonic sensor, LIDAR and potentiometer', '500 mA', 'PWR_SENS', 'LEDs 2, position 3'], ['F10', '3.3 V supply for a display (not used)', '500 mA', 'PWR_LCD', 'LEDs 2, position 4']];
+// the board with its supply LEDs and their printed positions. LEDs 1 is drawn right to left on the board: 2 1 over 4 3
+function ledBoard(onPick) {
+  const svg = TF.create({ crop: 'board', leds: true, alt: 'Status LEDs on the driver board.' });
+  [['PWR_1', 310], ['PWR_2', 290], ['PWR_TEENSY', 310], ['PWR_L298', 290]].forEach(([id, x]) => svg.querySelectorAll(`[data-led="${id}"] circle`).forEach(c => c.setAttribute('cx', x)));
+  [[324, 126, '1'], [276, 126, '2'], [324, 146, '3'], [276, 146, '4'], [441, 399, '1'], [484, 399, '2']].forEach(([x, y, s]) => { sv('text', { x, y, class: 'ledlbl', 'text-anchor': 'middle' }, svg).textContent = s; });
+  svg.querySelectorAll('.led').forEach(l => { const f = FUSES.find(k => k[3] === l.dataset.led); if (f) { l.style.cursor = 'pointer'; l.addEventListener('click', () => onPick(f)); } });
+  return { svg, off(ids, ring) { svg.querySelectorAll('.led').forEach(l => { if (/^PWR/.test(l.dataset.led)) l.classList.toggle('on', !ids.includes(l.dataset.led)); }); svg.querySelectorAll('.pickring').forEach(e => e.remove());
+    for (const id of ring || ids) { const c = svg.querySelector(`[data-led="${id}"] circle`); sv('circle', { cx: c.getAttribute('cx'), cy: c.getAttribute('cy'), r: 11, class: 'pickring' }, svg); } } };
+}
+// Diagnosis by LED. path: the parts in series from the 12 V supply to the load. Each cause names the part where the
+// circuit is interrupted (at), the fault that opened it (hit, for a fuse), what happened and the check.
+const DIAG = (() => {
+  const P1 = ['12 V supply', '#3 Power Switch', 'Fuse F1'], sup = f => [...P1, 'Fuse ' + f];
+  const short33 = c => ({ t: '3.3 V touches GND', at: 3, hit: 1, d: `A ${c} connects 3.3 V directly to GND. The short circuit opens the fuse, and the LED turns off.`, c: 'Remove the wire between 3.3 V and GND. Wire each switch between its signal terminal and GND. Then replace the fuse.' });
+  const strand = { t: 'Stray wire strand', at: 3, hit: 1, d: 'A loose strand reaches the adjacent terminal and connects 3.3 V to GND. The fuse opens, and the LED turns off.', c: 'Remove the wire, twist the strands and clamp it again. Verify that no copper is visible outside the terminal. Then replace the fuse.' };
+  return [
+    { id: 'all', name: 'All LEDs', off: FUSES.filter(f => f[3]).map(f => f[3]), title: 'All supply LEDs are off', path: ['12 V supply', '#3 Power Switch', 'Fuses', 'All supplies'], why: [
+      { t: '#3 Power Switch OFF', at: 1, d: 'The switch disconnects the 12 V supply from the entire board. USB can still power the Teensy.', c: 'Turn the #3 Power Switch ON.' },
+      { t: '12 V supply disconnected', at: 0, d: 'No voltage reaches connector #2, so no supply on the board operates.', c: 'Verify the wall outlet, the power adapter and the plug at #2.' }] },
+    { id: 'PWR_1', off: ['PWR_1', 'PWR_TEENSY', 'PWR_L298', 'PWR_GATE', 'PWR_ENC', 'PWR_SENS', 'PWR_LCD'], load: 'Power 1', path: [...P1], why: [
+      { t: 'Short circuit at a solenoid or valve', at: 2, hit: 1, d: 'The two output wires touch, or a coil has failed. The current exceeds 3 A, and F1 opens. The supplies that follow F1 also turn off.', c: 'Disconnect every wire from #6. Inspect the wires for bare copper. Then replace F1 and reconnect one output at a time.' }] },
+    { id: 'PWR_2', load: 'motor drivers', box: 'Motor drivers', path: ['12 V supply', '#3 Power Switch', 'Fuse F2'], why: [
+      { t: 'Stalled motors', at: 2, hit: 1, d: 'A motor that is commanded on but cannot turn draws its maximum current. If the total exceeds 4 A, F2 opens.', c: 'Remove the obstruction or reduce the load. Then replace F2.' },
+      { t: 'Motor wires touch', at: 2, hit: 1, d: 'The two wires of one motor connect to each other. The short circuit opens a fuse.', c: 'Inspect both motor connectors on #4 for loose strands. Check F5 and F6 as well, then replace the open fuse.' }] },
+    { id: 'PWR_TEENSY', load: 'Teensy', path: sup('F3'), why: [
+      { t: '12 V or 5 V on a signal terminal', at: 4, hit: 1, d: 'A signal terminal accepts 3.3 V at most. The higher voltage destroys the Teensy immediately, and its LED turns off.', c: 'Remove the incorrect wire first. Check F3, then connect the Teensy by USB and upload the blink sketch. If the upload fails, replace the Teensy.' },
+      { t: 'Fuse F3 open', at: 3, d: 'The supply to the Teensy is interrupted. The Teensy can still operate from USB, but not from the 12 V supply.', c: 'Check F3 for continuity with a multimeter and replace it if it is open.' }] },
+    { id: 'PWR_L298', load: 'motor driver logic', box: 'Driver logic', path: sup('F4'), why: [
+      { t: 'Fuse F4 open', at: 3, d: 'The motor driver chips receive no logic supply, so neither motor runs. Sensors, solenoids and valves are not affected.', c: 'Check F4 for continuity and replace it if it is open. If the new fuse also opens, the board has a fault. Return it to a TA.' }] },
+    { id: 'PWR_SENS', load: 'distance sensors and potentiometer', box: 'Sensors', path: sup('F9'), why: [short33('switch or a wire'),
+      { t: 'Sensor supply reversed', at: 3, hit: 1, d: 'The 3.3 V and GND wires are exchanged at a sensor. The sensor draws excess current, overheats and can open the fuse.', c: 'Match each printed label on the sensor with the board. Replace the fuse, then test the sensor.' }, strand] },
+    { id: 'PWR_LCD', load: 'display (not used)', box: 'Display', path: sup('F10'), why: [
+      { t: 'Fuse F10 open', at: 3, d: 'This supply is for a display that the kit does not include. The robot is not affected.', c: 'No action is required.' }] },
+    { id: 'PWR_GATE', load: 'outputs DO1 to DO4', box: 'DO1 to DO4', path: sup('F7'), why: [
+      { t: 'Fuse F7 open', at: 3, d: 'The transistors that switch DO1 to DO4 receive no gate voltage. No solenoid or valve switches, although the sketch commands it.', c: 'Check F7 for continuity and replace it if it is open. If the new fuse also opens, the board has a fault. Return it to a TA.' }] },
+    { id: 'PWR_ENC', load: 'encoder', box: 'Encoder', path: sup('F8'), why: [short33('switch or a wire on #7'),
+      { t: 'Encoder supply reversed', at: 3, hit: 1, d: 'The 3.3 V and GND wires are exchanged at the encoder. The encoder draws excess current, and the 250 mA fuse opens.', c: 'Match each label on the encoder with #7. Replace F8, then test the encoder.' }, strand] },
+  ];
+})();
+function ledTool() {
+  const CW = 480, cv = K.canvas(CW, 222), C = K.C, RED = '#d0281c', GOOD = '#0f7a43', P = '#1a1a1a'; let D = DIAG[6], w = D.why[0], t = 1600, s = 0, lit = null;
+  const chips = h('div', { class: 'chips' }), causes = h('div', { class: 'causes', role: 'group', 'aria-label': 'Possible causes' }), out = h('div', { class: 'pickout', 'aria-live': 'polite' }), head = h('h4');
+  const fuse = id => FUSES.find(f => f[3] === id), bd = ledBoard(f => pick(DIAG.find(x => x.id === f[3])));
+  const LAB = x => x.name || fuse(x.id)[4].replace('LEDs ', '').replace(', position ', '-');
+  const order = DIAG.slice().sort((a, b) => a.id === 'all' ? -1 : b.id === 'all' ? 1 : LAB(a).localeCompare(LAB(b)));
+  const btn = order.map(x => { const b = h('button', { type: 'button', class: 'chip', onclick: () => pick(x) }, LAB(x)); chips.append(b); return [x, b]; });
+  function pick(x) { D = x; btn.forEach(([y, b]) => b.setAttribute('aria-pressed', y === x)); head.textContent = x.title || `${fuse(x.id)[4]} is off: ${x.load}`;
+    causes.replaceChildren(...x.why.map(y => h('button', { type: 'button', class: 'cause', onclick: () => cause(y) }, y.t))); cause(x.why[0]); }
+  function cause(y) { w = y; t = reduce ? 3000 : 0; lit = null; [...causes.children].forEach((b, i) => b.setAttribute('aria-pressed', D.why[i] === y)); cv.el.setAttribute('role', 'img'); cv.el.setAttribute('aria-label', `${nodes().join(', then ')}. The circuit is interrupted at ${nodes()[y.at]}.`);
+    out.replaceChildren(h('p', null, h('b', null, 'Cause: '), y.d), h('p', null, h('b', null, 'Check: '), y.c)); draw(); }
+  const nodes = () => D.id === 'all' ? D.path : [...D.path, D.box || D.load];
+  const wrap = (g, str, max) => { const o = ['']; for (const x of str.split(' ')) { const n = (o[o.length - 1] + ' ' + x).trim(); g.font = '600 15px Inter, system-ui, sans-serif'; if (g.measureText(n).width > max && o[o.length - 1]) o.push(x); else o[o.length - 1] = n; } return o; };
+  function draw() {
+    const g = cv.ctx, N = nodes(), n = N.length, u = Math.min(t, 1e9) % 5200, bad = u > 1300, gap = 18, bw = (CW - 8 - gap * (n - 1)) / n, y0 = 62, bh = 84; cv.clear();
+    const now = bad ? 1 : 0; if (now !== lit) { lit = now; const off = D.off || [D.id]; bd.off(bad ? off : [], off.length > 1 && D.id !== 'all' ? [D.id] : off); }
+    N.forEach((nm, i) => {
+      const x = 4 + i * (bw + gap), dead = bad && i > w.at, here = bad && i === w.at;
+      if (i) { const a = x - gap, live = !(bad && i > w.at); g.strokeStyle = live ? '#c0392b' : '#b6bdc6'; g.lineWidth = 5; g.beginPath(); g.moveTo(a, y0 + bh / 2); g.lineTo(x, y0 + bh / 2); g.stroke();
+        if (live) for (let p = (s % 11); p < gap; p += 11) { g.fillStyle = '#fff'; g.beginPath(); g.arc(a + p, y0 + bh / 2, 1.9, 0, 7); g.fill(); } }
+      g.fillStyle = here ? '#ffe3e0' : dead ? '#eceff2' : '#fff'; K.rr(g, x, y0, bw, bh, 8); g.fill(); g.strokeStyle = here ? RED : dead ? '#aab1ba' : C.navy; g.lineWidth = here ? 3.5 : 2; g.stroke();
+      const L = wrap(g, nm, bw - 8); L.forEach((q, k) => K.text(g, q, x + bw / 2, y0 + bh / 2 + (k - (L.length - 1) / 2) * 19, { size: 15, weight: 600, align: 'center', color: here ? RED : dead ? '#6b737d' : C.text }));
+      if (here) K.text(g, w.at === 1 && D.id === 'all' ? 'OFF' : w.at === 0 ? 'disconnected' : /^Fuse/.test(nm) ? 'open' : 'destroyed', i ? x + bw / 2 : 4, y0 + bh + 18, { size: 16, weight: 700, align: i ? 'center' : 'left', color: RED });
+      if (here && w.hit && u < 2300) { const r = 8 + (u - 1300) * .03; g.strokeStyle = '#EAAA00'; g.lineWidth = 3; for (let k = 0; k < 8; k++) { const q = k * .785; g.beginPath(); g.moveTo(x + bw / 2 + Math.cos(q) * (r + 24), y0 + bh / 2 + Math.sin(q) * (r + 14)); g.lineTo(x + bw / 2 + Math.cos(q) * (r + 36), y0 + bh / 2 + Math.sin(q) * (r + 26)); g.stroke(); } }
+    });
+    const lx = 4 + (n - 1) * (bw + gap) + bw / 2; g.strokeStyle = bad ? '#b6bdc6' : '#c0392b'; g.lineWidth = 3; g.beginPath(); g.moveTo(lx, y0); g.lineTo(lx, 42); g.stroke();
+    if (!bad) { g.fillStyle = 'rgba(255,70,50,.28)'; g.beginPath(); g.arc(lx, 28, 20, 0, 7); g.fill(); } g.fillStyle = bad ? '#5a2a27' : '#ff4632'; g.strokeStyle = P; g.lineWidth = 2; g.beginPath(); g.arc(lx, 28, 12, 0, 7); g.fill(); g.stroke();
+    K.text(g, bad ? 'Status LED off' : 'Status LED on', lx - 28, 28, { size: 16, weight: 700, align: 'right', color: bad ? RED : GOOD });
+    K.text(g, bad ? 'Current stops at the part marked in red.' : 'Normal operation: current flows from left to right.', 4, 204, { size: 16, color: C.text });
+  }
+  bd.svg.setAttribute('viewBox', '128 40 426 408'); pick(D); const b = demoBox('Status LED diagnosis', 'Select the LED that is off, then a possible cause', box => { box.append(h('div', { class: 'leddiag' }, h('div', null, bd.svg, h('p', { class: 'pickhint' }, 'Select an LED on the board or its label. Each label gives the LED group, then the position.'), chips), h('div', null, head, causes, cv.el, out))); return { tick(dt) { t += dt; s += dt * .03; draw(); } }; }); return b;
+}
 function fuseTool() {
-  const svg = TF.create({ crop: 'board', leds: true, alt: 'Status LEDs on the driver board.' }), out = h('div', { class: 'pickout', 'aria-live': 'polite' }), hot = {};
-  // LEDs 1 is drawn right to left on the board: 2 1 over 4 3
-  const swap = [['PWR_1', 310], ['PWR_2', 290], ['PWR_TEENSY', 310], ['PWR_L298', 290]]; swap.forEach(([id, x]) => svg.querySelectorAll(`[data-led="${id}"] circle`).forEach(c => c.setAttribute('cx', x)));
-  const num = (x, y, s) => { const t = sv('text', { x, y, class: 'ledlbl', 'text-anchor': 'middle' }, svg); t.textContent = s; };
-  num(324, 126, '1'); num(276, 126, '2'); num(324, 146, '3'); num(276, 146, '4'); num(441, 399, '1'); num(484, 399, '2');
+  const out = h('div', { class: 'pickout', 'aria-live': 'polite' }), hot = {}, bd = ledBoard(pick);
   const chips = FUSES.filter(f => f[3]).sort((a, b) => a[4].localeCompare(b[4])).map(f => { const b = h('button', { type: 'button', class: 'chip', onclick: () => pick(f) }, f[4].replace('LEDs ', '').replace(', position ', '-')); hot[f[3]] = b; return b; });
-  function pick(f) { svg.querySelectorAll('.led').forEach(l => { if (/^PWR/.test(l.dataset.led)) l.classList.toggle('on', l.dataset.led !== f[3]); }); for (const k in hot) hot[k].setAttribute('aria-pressed', k === f[3]);
-    svg.querySelectorAll('.pickring').forEach(e => e.remove()); const c = svg.querySelector(`[data-led="${f[3]}"] circle`); sv('circle', { cx: c.getAttribute('cx'), cy: c.getAttribute('cy'), r: 11, class: 'pickring' }, svg);
+  function pick(f) { bd.off([f[3]]); for (const k in hot) hot[k].setAttribute('aria-pressed', k === f[3]);
     out.replaceChildren(h('b', null, `${f[4]} is off: check fuse ${f[0]} (${f[2]})`), h('p', null, `Protected circuit: ${f[1].replace(/^./, m => /^(Power|Teensy|L298|Motor)/.test(f[1]) ? m : m.toLowerCase())}.` + (f[0] === 'F1' || f[0] === 'F2' ? ' Verify the 12 V supply on #2 first.' : ''))); }
-  svg.querySelectorAll('.led').forEach(l => { const f = FUSES.find(k => k[3] === l.dataset.led); if (f) { l.style.cursor = 'pointer'; l.addEventListener('click', () => pick(f)); } });
-  pick(FUSES[8]); return h('div', { class: 'tool' }, svg, h('p', { class: 'pickhint' }, 'Select the LED that is off. Each label gives the LED group, then the position.'), h('div', { class: 'chips' }, chips), out);
+  pick(FUSES[8]); return h('div', { class: 'tool' }, bd.svg, h('p', { class: 'pickhint' }, 'Select the LED that is off. Each label gives the LED group, then the position.'), h('div', { class: 'chips' }, chips), out);
 }
 
 const PINS = [['D0', '#8', 'Switch input 7, or SPI1 CS1', 'readButton(7)'], ['D1', '#8', 'Switch input 6, or SPI1 MISO1', 'readButton(6)'], ['D2', '#7', 'Encoder channel A, or switch input 2', 'encoderCount(), readButton(2)'], ['D3', '#7', 'Encoder channel B, or switch input 3', 'encoderCount(), readButton(3)'], ['D4', '#6', 'MOSFET output DO4', 'digital(4, ...)'], ['D5', '#6', 'MOSFET output DO3', 'digital(3, ...)'], ['D6', '#6', 'MOSFET output DO2', 'digital(2, ...)'], ['D7', '#6', 'MOSFET output DO1', 'digital(1, ...)'], ['D13', 'Teensy', 'Onboard LED, free for student use', 'digitalWrite(13, ...)'], ['A0 (D14)', '#11', 'Switch input 8', 'readButton(8)'], ['A1 (D15)', '#11', 'Switch input 9', 'readButton(9)'], ['A2 (D16)', '#12', 'Potentiometer wiper', 'readPOT()'], ['A4 (D18)', '#13', 'LIDAR data, SDA', 'readLIDAR()'], ['A5 (D19)', '#13', 'LIDAR clock, SCL', 'readLIDAR()'], ['D22', 'Board', 'Motor 2 status LED', 'moveMotor(2, ...)'], ['D23', 'Board', 'Motor 1 status LED', 'moveMotor(1, ...)'], ['D26', '#8', 'Switch input 5, or SPI1 MOSI1', 'readButton(5)'], ['D27', '#8', 'Switch input 4, or SPI1 SCK1', 'readButton(4)'], ['D28', '#4', 'Motor 1 direction, IN2', 'moveMotor(1, ...)'], ['D29', '#4', 'Motor 2 PWM, EN2', 'moveMotor(2, ...)'], ['D30', '#4', 'Motor 2 direction, IN4', 'moveMotor(2, ...)'], ['D31', '#4', 'Motor 2 direction, IN3', 'moveMotor(2, ...)'], ['D32', '#4', 'Motor 1 direction, IN1', 'moveMotor(1, ...)'], ['D33', '#4', 'Motor 1 PWM, EN1', 'moveMotor(1, ...)'], ['D34', '#9', 'Ultrasonic TRIG', 'readUltrasonic()'], ['D35', '#9', 'Ultrasonic ECHO', 'readUltrasonic()'], ['D36', '#10', 'IR receiver, optional', 'Not used'], ['D37', '#1', 'Track input, switch input 1', 'trackCircuit(), readButton(1)']];
@@ -184,7 +249,7 @@ function make(c) {
   if (e) { if (e.sig) s.append(h('pre', { class: 'sig' }, e.sig)); s.append(h('p', { class: 'lead', html: md(e.sum) })); if (e.demo) s.append(demoOf(e.id)); s.append(...body(e)); }
   const cap = (text, node, cls) => h('figure', { class: cls || '' }, node, h('figcaption', { html: `<b>Figure ${c.num}.${++fig}</b> ${text}` }));
   // in document order, so the figure numbers follow the page
-  $$('m-fig,m-photo,m-an,m-tr,m-demo,m-body,m-board,m-live,m-fuses,m-pneu,pre', s).forEach(n => {
+  $$('m-fig,m-photo,m-an,m-tr,m-demo,m-body,m-board,m-live,m-fuses,m-leds,m-pneu,pre', s).forEach(n => {
     const a = k => n.getAttribute(k), t = n.localName; let r = null;
     if (t === 'm-fig') r = cap(a('c'), TF.node(a('k')), 'wire ' + a('k'));
     else if (t === 'm-photo') { const w = IMG[a('s')].w, max = a('w') ? +a('w') : Math.min(w, 560); r = cap(a('c'), h('img', { src: IMG[a('s')].src, width: w, height: IMG[a('s')].h, alt: a('c'), style: `max-width:min(100%,${max}px)` }), 'photo'); }
@@ -192,7 +257,7 @@ function make(c) {
     else if (t === 'm-tr') { const w = window.ManualTrainer[a('k')](); live.push({ box: w.el, api: { stop: w.stop } }); r = w.el; }
     else if (t === 'm-demo') r = demoOf(a('id'));
     else if (t === 'm-body') { n.replaceWith(...body(ENTRY(a('id')), a('only') ? a('only').split(',') : ['how', 'steps', 'watch', 'trade', 'code', 'builder', 'see'])); return; }
-    else if (t === 'm-board') r = boardTool(); else if (t === 'm-live') r = liveTool(); else if (t === 'm-fuses') r = fuseTool();
+    else if (t === 'm-board') r = boardTool(); else if (t === 'm-live') r = liveTool(); else if (t === 'm-fuses') r = fuseTool(); else if (t === 'm-leds') r = ledTool();
     else if (t === 'm-pneu') r = pneu(a('views').split(','), a('t'));
     else if (n.closest('.lcodewrap,.ldemowrap') || n.classList.contains('sig')) return; else r = code(n.textContent, !!a('data-run'), a('data-lang') === 'text');
     n.replaceWith(r);

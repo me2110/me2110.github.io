@@ -17,7 +17,6 @@ ERROR = [
     (r'several things at once|side by side machines|machines side by side', 'non-blocking timing, parallel state machines'),
     (r'no matter (what|how)', 'state the condition'),
     (r'comes? from\?|where .{1,20} comes from', 'name the topic'),
-    (r'needle valve', 'never shown in ME2110'),
     (r'(?<!the )(?<![\'">])#3 power switch', 'the #3 Power Switch'),
     (r'debounceInputs\(10\)', '15 ms window'),
     (r'\butiliz\w+', 'use'),

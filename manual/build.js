@@ -46,8 +46,7 @@ const d15 = f => swap(R(sb, f), 'debounceInputs(10)', 'debounceInputs(15)');
 const both = W.concepts.slice(0, 5), titles = s => both.reduce((t, [a, b]) => t.split(a).join(b), s);
 const lib = titles(reword(swap(d15('src/learn_lib.js'), 'must hold steady 10 ms to count', 'must hold steady 15 ms to count'), W.library));
 const con = reword(swap(swap(d15('src/learn_concepts.js'), "label: 'Debounce 10 ms'", "label: 'Debounce 15 ms'"), 'db = K.debouncer(10), N = 1500', 'db = K.debouncer(15), N = 1500'), W.concepts);
-// Tubing colors in every pneumatic figure: 6 mm blue, 4 mm black. me2110-tasks PR 21 makes the same change at the source. Drop this once it is merged.
-let figs = R(tk, 'src/trainer_figs.js').replace(/'#7dbb52'/g, "'#23282e'").replace(/'#e08a2e'/g, "'#2e8fd6'");
+let figs = R(tk, 'src/trainer_figs.js');
 // Route these wires clear of the terminal labels, which otherwise hide the bends and make a wire appear to land on the next terminal.
 for (const [a, b] of [
   ["x: 700, y: 120, label: 'Valve 1'", "x: 700, y: 131, label: 'Valve 1'"], ["x: 700, y: 190, label: 'Valve 2'", "x: 700, y: 200, label: 'Valve 2'"],
