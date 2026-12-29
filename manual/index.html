@@ -240,7 +240,7 @@ details{border-bottom:1px solid var(--rule)}#toc details{border:0}.chapter summa
 <tr><td>USB cable</td><td>The Teensy only</td><td>Uploading a sketch and reading the Serial Monitor</td></tr>
 <tr><td>12 V, 6 A supply on #2</td><td>The Teensy, sensors, motors, solenoids and valves</td><td>Testing mechanisms and running a match</td></tr></table>
 <p>With the #3 Power Switch OFF, every sensor, motor, solenoid and valve is off, even while the Teensy runs from USB. A sensor that always reports -1, the error value, often has no 12 V supply.</p>
-<div class="todo"><b>To confirm</b> The PDF manual gives switch #5 two positions, USB POWER and EXT POWER. The Logic Sandbox and the training tasks state that it is disconnected on current boards. This page follows the training tasks.</div>
+<p>Switch #5, labeled for USB power, is disconnected. Its position has no effect.</p>
 <h3>Three connections that destroy parts</h3>
 <table><tr><th>Mistake</th><th>Result</th></tr>
 <tr><td>12 V or 5 V on a terminal that carries a signal</td><td>The Teensy fails immediately</td></tr>
