@@ -12,6 +12,66 @@ function flow(g, pts, s, color, gap = 26, r = 3) {
   for (let p = ((s % gap) + gap) % gap; p < L; p += gap) { const q = seg.find(k => p <= k[0] + k[1]); if (!q) continue; const f = (p - q[0]) / q[1]; dot(g, q[2][0] + (q[3][0] - q[2][0]) * f, q[2][1] + (q[3][1] - q[2][1]) * f, r, color); }
 }
 
+// ---------------------------------------------------------------- how a robot works: read, decide, act, repeat
+A.robot = function (box, K) {
+  const C = K.C, cv = K.canvas(620, 336), msg = K.msg(), LIM = 20, FAR = 56, V = .0032; // V: cm per ms
+  let st = 0, t = 0, d = FAR, r = null, yes = false, mot = 0, pass = 0, ang = 0, gnd = 0, away = false, still = 0, auto = true, run = false, slow = true, stop = null, seen = 0;
+  const T = () => slow ? 1100 : 60, P = '#1a1a1a';
+  const sP = K.stat('Passes of loop()', '0'), sR = K.stat('Last reading', 'none'), sM = K.stat('Motor', 'off');
+  const play = K.btn('Hold', () => { auto = !auto; play.textContent = auto ? 'Hold' : 'Run'; });
+  const next = K.btn('Next step', () => { auto = false; play.textContent = 'Run'; run = true; if (performance.now() - seen > 250) { while (run) adv(16); draw(); } }, 'primary');
+  box.append(cv.el, K.row(next, play, K.seg({ label: 'Each pass is', options: [[1, 'slow'], [0, 'fast']], value: 1, on: v => { slow = !!v; t = 0; stop = null; say(); draw(); } }).el, K.btn('Move the wall away', () => { away = true; draw(); })), K.stats(sP, sR, sM), msg.el);
+  // the path the marker takes into each step
+  const into = () => st === 0 ? [[50, 88], [50, 88]] : st === 1 ? (pass <= 1 ? [[92, 88], [132, 88]] : mot ? [[612, 46], [618, 46], [618, 190], [196, 190], [196, 116]] : [[545, 156], [545, 190], [196, 190], [196, 116]]) : st === 2 ? [[260, 88], [286, 88]] : yes ? [[418, 88], [448, 88], [448, 132], [478, 132]] : [[418, 88], [448, 88], [448, 46], [478, 46]];
+  const MOVE = .4;
+  function arrive() {
+    if (st === 1) { r = Math.max(0, Math.round(d)); sR.set(r + ' cm'); }
+    if (st === 2) yes = r < LIM;
+    if (st === 3) { const was = mot; mot = yes ? 0 : 1; if (was && !mot) stop = d; if (mot) stop = null; sM.set(mot ? 'on' : 'off', mot ? 'good' : ''); }
+    say();
+  }
+  function say() {
+    if (!slow) return msg.set(stop !== null ? `The robot stopped at ${Math.round(stop)} cm. Fast passes leave almost no time to roll past the limit.` : 'The three steps now repeat too fast to follow, and a real robot is far faster: thousands of passes per second.');
+    msg.set(st === 0 ? 'Power on: setup() runs once and prepares the robot.' : st === 1 ? `Read: the distance sensor reports ${r} cm.` : st === 2 ? (yes ? `Decide: ${r} cm is under ${LIM} cm, so the answer is yes.` : `Decide: ${r} cm is not under ${LIM} cm, so the answer is no.`) : mot ? 'Act: run the motor. Then loop() starts again from the top.' : stop !== null ? `Act: stop the motor. The robot stopped at ${Math.round(stop)} cm, not ${LIM}, because it kept moving between readings.` : 'Act: keep the motor off, then check again.');
+  }
+  function adv(dt) {
+    const a = t / T(); t += dt; const b = t / T();
+    if (a < MOVE && b >= MOVE) arrive();
+    if (mot) { d = Math.max(1, d - V * dt); gnd += V * dt; ang += dt * .006; still = 0; } else if (st) still += dt;
+    if (still > 7000 && d < FAR) away = true;
+    if (away) { d = Math.min(FAR, d + .03 * dt); if (d >= FAR) { away = false; still = 0; } }
+    if (b >= 1) { if (run) run = false; t = 0; if (auto || b >= 1) { st = st === 3 ? 1 : st + 1; if (st === 1) sP.set((++pass).toLocaleString()); } }
+  }
+  function draw() {
+    const g = cv.ctx, a = t / T(), here = k => slow && (a >= MOVE ? st === k : (st === 1 ? 3 : st - 1) === k && !(st === 1 && pass <= 1) || (st === 1 && pass <= 1 && k === 0 && a < MOVE)); cv.clear();
+    const node = (x, y, w, h, on, dim) => { g.fillStyle = on ? '#fdf3d3' : '#fff'; K.rr(g, x, y, w, h, 9); g.fill(); g.strokeStyle = on ? '#EAAA00' : dim ? C.line2 : C.navy; g.lineWidth = on ? 3 : 2; g.stroke(); };
+    const two = (x, y, a1, b1, dim) => { K.text(g, a1, x, y - 11, { size: 18, weight: 700, align: 'center', color: dim ? C.text3 : C.navy }); K.text(g, b1, x, y + 11, { size: 16, align: 'center', color: dim ? C.text3 : C.text }); };
+    const arrow = (pts, live) => { const [p, q] = pts.slice(-2), k = Math.atan2(q[1] - p[1], q[0] - p[0]), c = live ? C.navy : '#aab1ba'; line(g, pts, c, 2.4); g.fillStyle = c; g.beginPath(); g.moveTo(q[0], q[1]); for (const z of [2.7, -2.7]) g.lineTo(q[0] + 10 * Math.cos(k + z), q[1] + 10 * Math.sin(k + z)); g.fill(); };
+    g.fillStyle = C.fill || '#f4f6f8'; K.rr(g, 112, 4, 508, 204, 12); g.fill();
+    arrow([[92, 88], [131, 88]], 1); arrow([[260, 88], [285, 88]], 1);
+    const dec = r !== null; arrow([[418, 88], [448, 88], [448, 46], [477, 46]], !dec || !yes); arrow([[418, 88], [448, 88], [448, 132], [477, 132]], dec && yes);
+    line(g, [[612, 46], [618, 46], [618, 190], [545, 190]], '#aab1ba', 2.4); arrow([[545, 156], [545, 190], [196, 190], [196, 117]], 1);
+    node(8, 60, 84, 56, here(0)); two(50, 88, 'setup()', 'runs once');
+    node(132, 60, 128, 56, here(1)); two(196, 88, '1. Read', r === null ? 'distance' : `distance ${r} cm`);
+    g.beginPath(); g.moveTo(286, 88); g.lineTo(352, 36); g.lineTo(418, 88); g.lineTo(352, 140); g.closePath(); g.fillStyle = here(2) ? '#fdf3d3' : '#fff'; g.fill(); g.strokeStyle = here(2) ? '#EAAA00' : C.navy; g.lineWidth = here(2) ? 3 : 2; g.stroke(); K.text(g, '2. Decide', 352, 77, { size: 18, weight: 700, align: 'center', color: C.navy }); K.text(g, `< ${LIM} cm?`, 352, 99, { size: 16, align: 'center', color: C.text });
+    node(478, 20, 134, 52, here(3) && !yes, dec && yes); two(545, 46, '3. Act', 'motor on', dec && yes);
+    node(478, 106, 134, 52, here(3) && yes, !(dec && yes)); two(545, 132, '3. Act', 'motor off', !(dec && yes));
+    K.text(g, 'no', 460, 34, { size: 18, weight: 700, align: 'center', color: C.text }); K.text(g, 'yes', 460, 148, { size: 18, weight: 700, align: 'center', color: C.text });
+    g.fillStyle = C.fill || '#f4f6f8'; g.fillRect(276, 179, 188, 22); K.text(g, 'loop() repeats forever', 370, 190, { size: 16, weight: 650, align: 'center', color: C.navy });
+    if (!slow) flow(g, [[260, 88], [286, 88]], pass * 9, '#EAAA00', 13, 4);
+    if (slow && a < MOVE && st) { const p = into(), L = p.slice(1).map((q, i) => Math.hypot(q[0] - p[i][0], q[1] - p[i][1])); let u = a / MOVE * L.reduce((x, y) => x + y, 0), i = 0; while (i < L.length - 1 && u > L[i]) u -= L[i++]; const f = Math.min(1, u / (L[i] || 1)); dot(g, p[i][0] + (p[i + 1][0] - p[i][0]) * f, p[i][1] + (p[i + 1][1] - p[i][1]) * f, 7, '#EAAA00', P); }
+    // the robot, the wall and the distance between them
+    const gy = 316, rx = 128, wx = rx + d * 8; line(g, [[4, gy], [616, gy]], P, 2); for (let x = 616 - (gnd * 8) % 28; x > 4; x -= 28) line(g, [[x, gy + 4], [x - 7, gy + 12]], '#aab1ba', 1.6);
+    g.fillStyle = '#d6dae0'; K.rr(g, 22, 262, 100, 36, 6); g.fill(); g.strokeStyle = P; g.lineWidth = 2; g.stroke(); g.fillStyle = '#0f7a43'; g.fillRect(44, 252, 44, 10); g.strokeRect(44, 252, 44, 10); g.fillStyle = C.navy; g.fillRect(116, 268, 12, 20);
+    for (const x of [44, 100]) { dot(g, x, gy - 14, 14, '#fff', P); line(g, [[x - 11 * Math.cos(ang), gy - 14 - 11 * Math.sin(ang)], [x + 11 * Math.cos(ang), gy - 14 + 11 * Math.sin(ang)]], mot ? '#0f7a43' : '#8a929b', 3); }
+    g.fillStyle = '#8a5a3c'; g.fillRect(wx, 232, 16, gy - 232); g.strokeStyle = P; g.lineWidth = 2; g.strokeRect(wx, 232, 16, gy - 232);
+    const lx = rx + LIM * 8; line(g, [[lx, 240], [lx, gy]], C.bad, 1.6, [5, 5]); K.text(g, `${LIM} cm`, lx, 228, { size: 15, weight: 650, align: 'center', color: C.bad });
+    if (slow ? st === 1 && a >= MOVE : true) for (let k = 0; k < 4; k++) { const x = rx + 8 + k * 14; if (x + 10 < wx) { g.strokeStyle = C.blue; g.lineWidth = 2.4; g.beginPath(); g.arc(rx, 278, x - rx + 6, -.5, .5); g.stroke(); } }
+  }
+  if (reduce) { auto = false; play.textContent = 'Run'; } say(); draw();
+  return { tick(dt) { seen = performance.now(); if (auto || run) { adv(dt); draw(); } else if (away) { d = Math.min(FAR, d + .03 * dt); if (d >= FAR) away = false; draw(); } } };
+};
+
 // ---------------------------------------------------------------- PWM
 A.pwm = function (box, K) {
   const C = K.C, cv = K.canvas(620, 262), call = K.call(), msg = K.msg();

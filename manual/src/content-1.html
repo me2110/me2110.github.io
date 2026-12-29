@@ -1,8 +1,12 @@
 <section id="start" data-g="Start here" data-t="Introduction">
 <p class="lead">This manual covers the Teensy 4.1, the ME2110 driver board, and every sensor and actuator in the mechatronics kit. Each chapter explains one part, shows how to wire it, and runs a live model of how it behaves.</p>
+<h3>How a robot works</h3>
+<p>A robot program repeats three steps: read the sensors, decide what to do, and command the outputs. Here the rule is to drive until a wall is closer than 20 cm.</p>
+<m-an k="robot" t="How a robot works" d="Follow one pass of loop(), then make the passes fast"></m-an>
+<p>The program never watches the wall continuously. It knows only the last reading, so a slow pass makes the robot react late. The Teensy completes thousands of passes per second when nothing in the sketch makes it wait. See <a href="#loop">How loop() runs</a> and <a href="#timing">Timing without delay()</a>.</p>
+<h3>From the program to the hardware</h3>
+<p>The driver board connects the Teensy to the kit: screw terminals for sensors and switches, L298 drivers for two DC motors, and four MOSFET switches for solenoids and pneumatic valves. The <code>me2110</code> library turns each of those connections into a named function, such as <code>robot.moveMotor(1, 1, 200)</code>.</p>
 <m-live></m-live>
-<h3>How a robot program works</h3>
-<p>The Teensy reads inputs, decides what to do, and commands outputs. It repeats that cycle thousands of times per second. The driver board connects the Teensy to the kit: screw terminals for sensors and switches, L298 drivers for two DC motors, and four MOSFET switches for solenoids and pneumatic valves. The <code>me2110</code> library turns each of those connections into a named function, such as <code>robot.moveMotor(1, 1, 200)</code>.</p>
 <h3>Where to begin</h3>
 <ul class="paths">
 <li><a href="#safety">Power and safety</a><span>Read before connecting any wire.</span></li>
