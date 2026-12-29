@@ -68,19 +68,19 @@ function body(e, only) {
 
 // ------------------------------------------------------------------ interactive board
 const CONN = {
-  '#1': ['Track input', 'Two terminals, GND and D37. The competition track closes this circuit for the length of the match.', 'outputs-gate'],
-  '#2': ['12 V input', 'The 12 V, 6 A supply connects here. It feeds the Teensy, sensors, motors and outputs through the #3 Power Switch.', 'safety'],
+  '#1': ['Track (input)', 'Two terminals, GND and D37. The competition track joins them for the length of the match.', 'outputs-gate'],
+  '#2': ['12 V supply (power)', 'The 12 V, 6 A supply connects here. It feeds the whole board through the #3 Power Switch.', 'safety'],
   '#3': ['#3 Power Switch', 'Turns the board on and off. OFF before any wire moves. It is also the emergency stop.', 'safety'],
-  '#4': ['Motors M1 and M2', 'Two DC motor outputs from the L298 drivers. Control them with moveMotor().', 'motors'],
+  '#4': ['Motors M1 and M2 (output)', 'Two DC motors connect here. A driver chip on the board, the L298, sets the direction and speed of each one.', 'motors'],
   '#5': ['Switch #5', 'Disconnected on current boards. It does nothing.', 'safety'],
-  '#6': ['Outputs DO1 to DO4', 'Four MOSFET outputs that switch 12 V to solenoids and pneumatic valves. Control them with digital().', 'solenoids'],
-  '#7': ['Encoder port', 'GND, ENCB, ENCA and 3.3 V. Without an encoder, ENCA is switch input 2 and ENCB is switch input 3.', 'encoder'],
-  '#8': ['SPI port', 'Four signal pins. By default they are switch inputs 4 to 7. Use GND on #7 for the return wires.', 'switches'],
-  '#9': ['Ultrasonic sensor', '3.3 V, TRIG, ECHO and GND, in the same order as the sensor.', 'ultrasonic'],
-  '#10': ['IR receiver', 'Optional. The library does not use it.', null],
-  '#11': ['Analog port', 'A0 and A1. Switch inputs 8 and 9, less reliable than 2 to 7.', 'switches'],
-  '#12': ['Potentiometer', 'GND, A2 for the wiper, and 3.3 V.', 'potentiometer'],
-  '#13': ['LIDAR', '3.3 V, SDA and SCL. It has no ground, so take GND from another connector.', 'lidar'],
+  '#6': ['Digital outputs DO1 to DO4 (output)', 'Solenoids and pneumatic valves connect here. Each output is fully on (12 V) or fully off.', 'solenoids'],
+  '#7': ['Encoder port (input)', 'GND, ENCB, ENCA and 3.3 V. Without an encoder, ENCA is switch input 2 and ENCB is switch input 3.', 'encoder'],
+  '#8': ['SPI port (input)', 'Four signal pins. By default they are switch inputs 4 to 7. Use GND on #7 for the return wires.', 'switches'],
+  '#9': ['Ultrasonic sensor (input)', '3.3 V, TRIG, ECHO and GND, in the same order as the sensor.', 'ultrasonic'],
+  '#10': ['IR receiver (input)', 'Optional. The library does not use it.', null],
+  '#11': ['Analog port (input)', 'A0 and A1. Switch inputs 8 and 9, less reliable than 2 to 7.', 'switches'],
+  '#12': ['Potentiometer (input)', 'GND, A2 for the wiper, and 3.3 V.', 'potentiometer'],
+  '#13': ['LIDAR (input)', '3.3 V, SDA and SCL. It has no ground, so take GND from another connector.', 'lidar'],
 };
 const NS = 'http://www.w3.org/2000/svg', sv = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; };
 function boardTool() {
@@ -88,7 +88,7 @@ function boardTool() {
   svg.removeAttribute('role');
   function pick(id) { for (const k in rects) { rects[k].classList.toggle('on', k === id); btns[k].setAttribute('aria-pressed', k === id); } const c = CONN[id]; out.replaceChildren(h('b', null, id === '#3' || id === '#5' ? c[0] : `${id} ${c[0]}`), h('p', null, c[1]), c[2] ? h('a', { href: '#' + c[2] }, 'Go to ' + chapters.find(k => k.id === c[2]).title) : ''); }
   for (const id in CONN) { const b = TF.BLOCKS[id]; const r = rects[id] = sv('rect', { x: b.x - 8, y: b.y - 8, width: b.w + 16, height: b.h + 16, rx: 7, class: 'hot' }, svg); r.addEventListener('click', () => pick(id)); btns[id] = h('button', { type: 'button', class: 'chip', onclick: () => pick(id) }, id); }
-  pick('#6'); return h('div', { class: 'tool' }, svg, h('div', { class: 'chips' }, Object.values(btns)), out);
+  pick('#4'); return h('div', { class: 'tool' }, svg, h('div', { class: 'chips' }, Object.values(btns)), out);
 }
 // the Logic Sandbox board with its live output indicators
 function liveTool() {
@@ -100,7 +100,7 @@ function liveTool() {
   const mot = n => K.seg({ label: 'Motor ' + n, options: [[200, 'Forward'], [0, 'Stop'], [-200, 'Reverse']], value: st.m['M' + n], on: v => { st.m['M' + n] = v; call.set(`robot.moveMotor(${n}, ${v < 0 ? 2 : 1}, ${Math.abs(v)});`); upd(); } }).el;
   const dos = [1, 2, 3, 4].map(n => K.toggle({ label: 'DO' + n, on: v => { st.d['D' + n] = v ? 1 : 0; call.set(`robot.digital(${n}, ${v ? 1 : 0});`); upd(); } }).el);
   const tr = K.toggle({ label: 'Track closed', value: true, on: v => { st.track = v; call.set(v ? 'Track closed: outputs follow the sketch.' : 'Track open: competition mode turns every output off.'); upd(); } }).el;
-  upd(); return demoBox('The board and its outputs', 'Command an output and watch the board respond', box => { box.append(svg, call.el, K.row(mot(1), mot(2)), K.row(...dos, tr)); return { tick(dt) { t += dt; if (t > 100) { t = 0; bl = !bl; upd(); } } }; });
+  upd(); return demoBox('Turn outputs on and off', 'Watch the LEDs and the motor and output symbols on the board', box => { box.append(svg, call.el, K.row(mot(1), mot(2)), K.row(...dos, tr)); return { tick(dt) { t += dt; if (t > 100) { t = 0; bl = !bl; upd(); } } }; });
 }
 
 // ------------------------------------------------------------------ fuses. Position on the drawing follows the fuse map.

@@ -12,6 +12,47 @@ function flow(g, pts, s, color, gap = 26, r = 3) {
   for (let p = ((s % gap) + gap) % gap; p < L; p += gap) { const q = seg.find(k => p <= k[0] + k[1]); if (!q) continue; const f = (p - q[0]) / q[1]; dot(g, q[2][0] + (q[3][0] - q[2][0]) * f, q[2][1] + (q[3][1] - q[2][1]) * f, r, color); }
 }
 
+// ---------------------------------------------------------------- inputs and outputs, joined by a rule in the program
+A.io = function (box, K) {
+  const C = K.C, cv = K.canvas(620, 300), msg = K.msg(), P = '#1a1a1a'; let sw = 0, hand = 0, rule = 'm', demo = true, t = 0, s = 0, ang = 0, pull = 0;
+  const hT = K.toggle({ label: 'Hand in front of the sensor', on: v => { demo = false; sw = 0; hand = v ? 1 : 0; say(); draw(); } });
+  const seg = K.seg({ label: 'Rule in the program', options: [['m', 'Switch runs the motor'], ['s', 'Hand fires the solenoid'], ['n', 'No rule']], value: rule, on: v => { demo = false; rule = v; sw = 0; say(); draw(); } });
+  box.append(cv.el, K.row(K.hold('Hold the switch', () => { demo = false; sw = 1; say(); draw(); }, () => { demo = false; sw = 0; say(); draw(); }), hT.el), K.row(seg.el), msg.el);
+  const mot = () => rule === 'm' && sw, sol = () => rule === 's' && hand ? 1 : 0;
+  function say() {
+    msg.set(mot() ? 'The switch is an input: it tells the Teensy that it is pressed. The rule says run the motor, so the output turns on.' : sol() ? 'The distance sensor is an input: it reports something close. The rule says fire the solenoid, so the output turns on.' : sw || hand ? 'The input reports a change, but no rule in the program uses it. Every output stays off.' : 'No input is active, so every output is off.');
+  }
+  function draw() {
+    const g = cv.ctx; cv.clear(); const Y = [106, 222];
+    const wire = (pts, live, col) => { line(g, pts, live ? col : '#c7ccd2', live ? 5 : 3); if (live) flow(g, pts, s, '#fff', 20, 1.8); };
+    g.fillStyle = '#eef4fb'; K.rr(g, 4, 4, 184, 292, 12); g.fill(); g.fillStyle = '#fdf6e3'; K.rr(g, 432, 4, 184, 292, 12); g.fill();
+    K.text(g, 'Inputs', 96, 24, { size: 18, weight: 700, align: 'center', color: C.navy }); K.text(g, 'information in', 96, 45, { size: 15, align: 'center', color: C.text });
+    K.text(g, 'Outputs', 524, 24, { size: 18, weight: 700, align: 'center', color: C.navy }); K.text(g, 'motion out', 524, 45, { size: 15, align: 'center', color: C.text });
+    wire([[150, Y[0]], [236, Y[0]]], sw, C.blue); wire([[150, Y[1]], [236, Y[1]]], hand, C.blue); wire([[384, Y[0]], [468, Y[0]]], mot(), C.bad); wire([[384, Y[1]], [468, Y[1]]], sol(), C.bad);
+    // the driver board with the Teensy and its rule
+    g.fillStyle = '#0f2d4d'; K.rr(g, 236, 64, 148, 204, 12); g.fill(); K.text(g, 'Driver board', 310, 84, { size: 15, weight: 650, align: 'center', color: '#fff' });
+    g.fillStyle = '#0f7a43'; K.rr(g, 250, 102, 120, 148, 8); g.fill(); K.text(g, 'Teensy', 310, 120, { size: 16, weight: 700, align: 'center', color: '#fff' });
+    const act = mot() || sol(); g.fillStyle = act ? '#fdf3d3' : '#fff'; K.rr(g, 258, 136, 104, 104, 6); g.fill(); if (act) { g.strokeStyle = '#EAAA00'; g.lineWidth = 3; g.stroke(); }
+    const L = rule === 'm' ? ['if pressed,', 'run the', 'motor'] : rule === 's' ? ['if close,', 'fire the', 'solenoid'] : ['no rule']; K.text(g, 'Program', 310, 152, { size: 15, weight: 700, align: 'center', color: C.navy }); L.forEach((x, i) => K.text(g, x, 310, 177 + i * 21, { size: 15, align: 'center', color: C.text }));
+    // switch: lever arm over a button
+    g.strokeStyle = P; g.lineWidth = 2; g.fillStyle = '#3a4149'; K.rr(g, 66, Y[0] - 8, 70, 30, 4); g.fill(); g.stroke(); g.fillStyle = C.bad; g.fillRect(100, Y[0] - (sw ? 11 : 16), 9, sw ? 4 : 9); line(g, [[68, Y[0] - 10], [132, Y[0] - (sw ? 13 : 28)]], P, 3); line(g, [[136, Y[0]], [150, Y[0]]], P, 3);
+    K.text(g, 'Switch', 96, Y[0] + 40, { size: 16, weight: 650, align: 'center', color: C.text });
+    // distance sensor and hand
+    g.fillStyle = '#2f6db5'; K.rr(g, 92, Y[1] - 24, 44, 48, 4); g.fill(); g.stroke(); for (const y of [-11, 11]) dot(g, 104, Y[1] + y, 9, '#d6dae0', P); line(g, [[136, Y[1]], [150, Y[1]]], P, 3);
+    for (let k = 0; k < 3; k++) { g.strokeStyle = hand ? C.blue : '#aab1ba'; g.lineWidth = 2.4; g.beginPath(); g.arc(96, Y[1], 16 + k * 10, Math.PI - .5, Math.PI + .5); g.stroke(); }
+    if (hand) { g.fillStyle = '#c98f6b'; K.rr(g, 28, Y[1] - 30, 16, 56, 7); g.fill(); g.strokeStyle = P; g.lineWidth = 1.6; g.stroke(); }
+    g.strokeStyle = P; g.lineWidth = 2; K.text(g, 'Distance sensor', 96, Y[1] + 42, { size: 16, weight: 650, align: 'center', color: C.text });
+    // motor and wheel
+    g.fillStyle = '#d6dae0'; K.rr(g, 468, Y[0] - 17, 52, 34, 6); g.fill(); g.stroke(); line(g, [[520, Y[0]], [546, Y[0]]], P, 5); dot(g, 562, Y[0], 24, '#fff', P); for (const k of [0, 1.571]) line(g, [[562 - 20 * Math.cos(ang + k), Y[0] - 20 * Math.sin(ang + k)], [562 + 20 * Math.cos(ang + k), Y[0] + 20 * Math.sin(ang + k)]], mot() ? '#0f7a43' : '#8a929b', 3);
+    K.text(g, mot() ? 'Motor: on' : 'Motor: off', 524, Y[0] + 42, { size: 16, weight: 650, align: 'center', color: mot() ? '#0f7a43' : C.text });
+    // solenoid: the plunger pulls in
+    const e = 40 - 26 * pull; g.strokeStyle = P; g.lineWidth = 2; g.fillStyle = '#e9ecef'; g.fillRect(526, Y[1] - 6, e, 12); g.strokeRect(526, Y[1] - 6, e, 12); g.fillRect(526 + e, Y[1] - 12, 6, 24); g.strokeRect(526 + e, Y[1] - 12, 6, 24); g.fillStyle = sol() ? '#EAAA00' : '#aeb5bd'; K.rr(g, 468, Y[1] - 18, 60, 36, 5); g.fill(); g.stroke();
+    K.text(g, sol() ? 'Solenoid: on' : 'Solenoid: off', 524, Y[1] + 42, { size: 16, weight: 650, align: 'center', color: sol() ? '#0f7a43' : C.text });
+  }
+  say(); draw();
+  return { tick(dt) { s += dt * .05; if (demo) { t += dt; const v = t % 4400 > 2000 ? 1 : 0; if (v !== sw) { sw = v; say(); } } if (mot()) ang += dt * .006; pull += (sol() - pull) * Math.min(1, dt / 60); draw(); } };
+};
+
 // ---------------------------------------------------------------- how a robot works: read, decide, act, repeat
 A.robot = function (box, K) {
   const C = K.C, cv = K.canvas(620, 336), msg = K.msg(), LIM = 20, FAR = 56, V = .0032; // V: cm per ms

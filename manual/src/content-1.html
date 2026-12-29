@@ -1,19 +1,25 @@
 <section id="start" data-g="Start here" data-t="Introduction">
-<p class="lead">This manual covers the Teensy 4.1, the ME2110 driver board, and every sensor and actuator in the mechatronics kit. Each chapter explains one part, shows how to wire it, and runs a live model of how it behaves.</p>
+<p class="lead">This manual covers the Teensy 4.1, the ME2110 driver board, and every sensor, motor, solenoid and valve in the mechatronics kit. Each chapter explains one part, shows how to wire it, and runs a live model of how it behaves.</p>
+<h3>Inputs and outputs</h3>
+<p>Every electrical part in the kit is either an input or an output. An <b>input</b> gives the Teensy information. An <b>output</b> makes something move. The program connects the two.</p>
+<m-an k="io" t="From input to output" d="Press the switch, then change the rule in the program"></m-an>
+<table><tr><th></th><th>Input</th><th>Output</th></tr>
+<tr><td><b>Purpose</b></td><td>Tells the Teensy what is happening</td><td>Moves part of the robot</td></tr>
+<tr><td><b>Kit parts</b></td><td>Switches, potentiometer (knob), encoder, ultrasonic sensor, LIDAR</td><td>Motors, solenoids, pneumatic valves</td></tr>
+<tr><td><b>The wire carries</b></td><td>A small signal into the board</td><td>12 V power out of the board</td></tr>
+<tr><td><b>The program</b></td><td>Reads it</td><td>Commands it</td></tr></table>
+<p>The Teensy is the small computer that runs the program. It is far too weak to power a motor. It sits on the <b>driver board</b>, which switches 12 V power to each output when the program commands it.</p>
 <h3>How a robot works</h3>
-<p>A robot program repeats three steps: read the sensors, decide what to do, and command the outputs. Here the rule is to drive until a wall is closer than 20 cm.</p>
-<m-an k="robot" t="How a robot works" d="Follow one pass of loop(), then make the passes fast"></m-an>
-<p>The program never watches the wall continuously. It knows only the last reading, so a slow pass makes the robot react late. The Teensy completes thousands of passes per second when nothing in the sketch makes it wait. See <a href="#loop">How loop() runs</a> and <a href="#timing">Timing without delay()</a>.</p>
-<h3>From the program to the hardware</h3>
-<p>The driver board connects the Teensy to the kit: screw terminals for sensors and switches, L298 drivers for two DC motors, and four MOSFET switches for solenoids and pneumatic valves. The <code>me2110</code> library turns each of those connections into a named function, such as <code>robot.moveMotor(1, 1, 200)</code>.</p>
-<m-live></m-live>
+<p>The program is called a <b>sketch</b>. Its <code>setup()</code> section runs once at power-up. Its <code>loop()</code> section then repeats three steps until the power is off: read the inputs, decide what to do, and command the outputs. This example drives until a wall is closer than 20 cm.</p>
+<m-an k="robot" t="One rule, repeated" d="Follow one pass of loop(), then make the passes fast"></m-an>
+<p>The program never watches the wall continuously. It knows only the last reading, so a slow pass makes the robot react late. The Teensy completes thousands of passes per second when nothing in the sketch makes it wait.</p>
 <h3>Where to begin</h3>
 <ul class="paths">
 <li><a href="#safety">Power and safety</a><span>Read before connecting any wire.</span></li>
 <li><a href="#install">Install the software</a><span>Arduino IDE, Teensy support and the two libraries.</span></li>
 <li><a href="#board">The driver board</a><span>Find any connector and see what it does.</span></li>
-<li><a href="#fuses">Fuses and status LEDs</a><span>Trace a dark LED to its fuse.</span></li>
 <li><a href="#pneu-build">Assemble a leak-free circuit</a><span>Seal every pneumatic joint, then test for leaks.</span></li>
+<li><a href="#troubleshooting">Troubleshooting</a><span>Find out why a part does not work.</span></li>
 </ul>
 <p>The <a href="https://me2110.martinjacobson.com/me2110-tasks/">Mechatronics Training Tasks</a> use the same figures in a guided first run on real hardware. The <a href="https://me2110.martinjacobson.com/me2110-logic-sandbox/">Logic Sandbox</a> runs a complete sketch on a simulated board.</p>
 <h3>The Teensy 4.1</h3>
@@ -29,25 +35,31 @@
 <table><tr><th>Source</th><th>Runs</th><th>Used for</th></tr>
 <tr><td>USB cable</td><td>The Teensy only</td><td>Uploading a sketch and reading the Serial Monitor</td></tr>
 <tr><td>12 V, 6 A supply on #2</td><td>The Teensy, sensors, motors, solenoids and valves</td><td>Testing mechanisms and running a match</td></tr></table>
-<p>With the #3 Power Switch OFF, the sensors, motors and MOSFET outputs do nothing, even while the Teensy runs from USB. A sensor that always returns -1 on the bench often has no 12 V supply.</p>
+<p>With the #3 Power Switch OFF, every sensor, motor, solenoid and valve is off, even while the Teensy runs from USB. A sensor that always reports -1, the error value, often has no 12 V supply.</p>
 <div class="todo"><b>To confirm</b> The PDF manual gives switch #5 two positions, USB POWER and EXT POWER. The Logic Sandbox and the training tasks state that it is disconnected on current boards. This page follows the training tasks.</div>
 <h3>Three connections that destroy parts</h3>
 <table><tr><th>Mistake</th><th>Result</th></tr>
-<tr><td>12 V or 5 V on a signal pin</td><td>The Teensy fails immediately</td></tr>
-<tr><td>3.3 V joined directly to GND, for example through a switch</td><td>The sensor supply shorts and its fuse opens</td></tr>
+<tr><td>12 V or 5 V on a terminal that carries a signal</td><td>The Teensy fails immediately</td></tr>
+<tr><td>3.3 V joined directly to GND (ground, the 0 V side of the supply), for example through a switch</td><td>The sensor supply shorts and its fuse opens</td></tr>
 <tr><td>Swapped 3.3 V and GND on a sensor</td><td>The sensor overheats and fails</td></tr></table>
 <h3>Stopping the robot</h3>
-<p>The #3 Power Switch is the emergency stop. It cuts both supplies on the board. Competition mode also stops the outputs when the track opens, but it is software running on the Teensy, so never rely on it to protect hands. See <a href="#fn-competitionMode">competitionMode()</a>.</p>
+<p>The #3 Power Switch is the emergency stop. It cuts all power to the motors, solenoids and valves. <a href="#outputs-gate">Competition mode</a> also turns them off when a match ends, but it is software, so never rely on it to protect hands.</p>
 </section>
 
 <section id="board" data-g="Start here" data-t="The driver board">
 <p class="lead">Each terminal block has a number from #1 to #13. Every figure in this manual uses those numbers.</p>
 <m-board></m-board>
+<h3>Output names</h3>
+<table><tr><th>Name</th><th>Meaning</th><th>Connects to</th></tr>
+<tr><td><b>M1, M2</b></td><td>Motor outputs 1 and 2. Each runs forward or in reverse, at any speed.</td><td>DC motors</td></tr>
+<tr><td><b>DO1 to DO4</b></td><td>Digital outputs 1 to 4. Digital means two states only: fully on or fully off.</td><td>Solenoids and pneumatic valves</td></tr></table>
+<p>Turn outputs on and off below. The dark bar shows the line of code that gives each command. The <b>track</b> is an input: two contacts that the competition track joins for the length of a match. This model runs in competition mode, so the outputs work only while the track is closed.</p>
+<m-live></m-live>
 <h3>Reading the figures</h3>
 <table><tr><th>Color</th><th>Meaning</th></tr>
 <tr><td><i class="sw" style="background:#c0392b"></i>Red</td><td>Supply: 3.3 V for sensors, 12 V for outputs</td></tr>
 <tr><td><i class="sw" style="background:#222"></i>Black</td><td>GND, the 0 V return path for every circuit</td></tr>
-<tr><td><i class="sw" style="background:#27ae60"></i>Green</td><td>Digital signal: HIGH or LOW</td></tr>
+<tr><td><i class="sw" style="background:#27ae60"></i>Green</td><td>Digital signal: two states only, HIGH (3.3 V) or LOW (0 V)</td></tr>
 <tr><td><i class="sw" style="background:#8e44ad"></i>Purple</td><td>Analog signal: any voltage from 0 to 3.3 V</td></tr></table>
 <p>In the wiring figures, extra colors separate wires that run side by side.</p>
 <h3>Making a reliable screw terminal connection</h3>
