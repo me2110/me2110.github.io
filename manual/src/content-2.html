@@ -1,0 +1,268 @@
+<section id="motors" data-g="Outputs" data-t="DC motors and PWM">
+<p class="lead">The kit has two brushed DC gear motors. <code>moveMotor()</code> sets the direction with the polarity of the voltage and the power with pulse-width modulation (PWM).</p>
+<m-an k="pwm" t="Pulse-width modulation" d="Change the speed value and watch the pulses, the average voltage and the motor"></m-an>
+<h3>How PWM works</h3>
+<p>The driver does not lower its supply voltage. It switches the full 12 V on and off thousands of times per second. The share of each cycle that is on is the duty cycle, and the motor responds to the average.</p>
+<div class="eq">duty cycle = speed ÷ 255 &nbsp;&nbsp;&nbsp; average voltage = duty cycle × 12 V</div>
+<p>A speed of 128 is on for half of each cycle and averages about 6 V. The motor receives slightly less, because the L298 driver uses some of the voltage.</p>
+<p>Below some speed value the motor hums and does not turn, because its torque cannot overcome friction. This range is the deadband. It grows with load, so measure it on the finished mechanism.</p>
+<div class="warn"><b>Do not use PWM as a gearbox.</b> Lowering the speed value also lowers the available torque. Set the speed of a mechanism with gears, pulleys or lever arms. Use PWM for starting, stopping and fine adjustment.</div>
+<h3>Wiring and direction</h3>
+<m-fig k="motor" c="Motor on output M1 of #4. Swapping the two leads reverses the motor."></m-fig>
+<p>The motor status LED on the board is solid for forward and blinks for reverse.</p>
+<m-demo id="moveMotor"></m-demo>
+<h3>Kit motors</h3>
+<div class="side"><div><table><tr><th></th><th>BDSG-37-40-12V-5000-R75</th><th>BDSG-37-30-12V-5000-R100</th></tr>
+<tr><td>Gear ratio</td><td>75:1</td><td>100:1</td></tr><tr><td>No-load speed</td><td>65 rpm</td><td>50 rpm</td></tr><tr><td>Rated speed</td><td>57 rpm</td><td>43 rpm</td></tr><tr><td>Rated continuous torque</td><td>28 oz-in (0.20 N·m)</td><td>36 oz-in (0.25 N·m)</td></tr><tr><td>Peak torque</td><td>166 oz-in (1.17 N·m)</td><td>166 oz-in (1.17 N·m)</td></tr></table>
+<div class="todo"><b>To confirm</b> These are the ratios in the PDF manual. The 2026 parts list gives 50:1 and 100:1, and the CAD files give 50:1 and 150:1. Read the label on the motor before using these numbers in a calculation.</div></div><m-photo s="motors.jpg" c="Kit gear motors."></m-photo></div>
+<h3>Attaching to the shaft</h3>
+<div class="side"><div><p>The output shaft is a 6 mm D-shaft, 5.5 mm across the flat. Use a metal hub with a 6 mm bore and tighten the set screw against the flat.</p><p>A 3D printed gear or coupler with a D-shaped socket and no set screw always fails, because the plastic corners round off under load. Bolt the printed part to a metal hub instead.</p></div><m-photo s="hub.jpg" c="Metal hub with a 6 mm bore and set screws."></m-photo></div>
+</section>
+
+<section id="solenoids" data-g="Outputs" data-t="Solenoids">
+<p class="lead">A solenoid pulls a steel plunger into a coil when current flows. The force rises sharply as the plunger nears the end of its travel, so the starting position matters more than the size of the solenoid.</p>
+<m-an k="solenoid" t="Pull force against plunger position" d="Set how far the plunger is pulled out, then energize the coil"></m-an>
+<h3>Design with the last part of the stroke</h3>
+<p>At full extension the small solenoid pulls with 0.83 N, about the weight of 85 g. With 10% of its stroke left it pulls with 5.5 N. Limit the travel with a stop so the plunger starts close to home, and use a lever if the mechanism needs more motion.</p>
+<p>The large solenoid is not automatically stronger. Extended by the same 0.5 in, both solenoids pull with less than 1 N. Start the large plunger at less than 50% of its stroke.</p>
+<table><tr><th></th><th>¼ in plunger</th><th>11 mm plunger</th></tr><tr><td>McMaster-Carr part</td><td>69905K114</td><td>69905K116</td></tr><tr><td>Stroke</td><td>0.5 in (12.7 mm)</td><td>1.0 in (25.4 mm)</td></tr><tr><td>Force at 100% stroke</td><td>3 oz (0.83 N)</td><td>1 oz (0.28 N)</td></tr><tr><td>Force at 10% stroke</td><td>20 oz (5.5 N)</td><td>28 oz (7.8 N)</td></tr><tr><td>Return</td><td>None: add a spring or use gravity</td><td>None: add a spring or use gravity</td></tr></table>
+<div class="figgrid"><m-photo s="sol-small.png" c="¼ in plunger solenoid."></m-photo><m-photo s="sol-large.png" c="11 mm plunger solenoid."></m-photo></div>
+<h3>Use it to release, not to lift</h3>
+<p>A solenoid works best as a trigger: it pulls a pin or latch, and a spring, rubber band or falling weight does the work. Guide the latch so it can only slide along one line. A catch that can tilt or lift may release before the start signal.</p>
+<h3>Wiring</h3>
+<m-fig k="solenoid" c="Solenoid on output DO1 of #6. Either lead can go to the plus terminal."></m-fig>
+<m-demo id="digital"></m-demo>
+</section>
+
+<section id="pneumatics" data-g="Outputs" data-t="Pneumatics">
+<p class="lead">A pneumatic cylinder gives the largest force in the kit, for a limited number of strokes. Compressed air in the tank drives it, and an electric valve controls it.</p>
+<m-an k="valve" t="Valve and cylinder" d="Energize the valve to extend the cylinder. Each stroke uses air from the tank"></m-an>
+<h3>How the valve works</h3>
+<table><tr><th>DO output</th><th>Valve</th><th>Cylinder</th></tr><tr><td>On</td><td>Port 1 connects to port 2</td><td>Air pushes the rod out</td></tr><tr><td>Off</td><td>Port 2 vents to port 3, and port 1 is blocked</td><td>The spring pulls the rod in</td></tr></table>
+<p>The rod stays out only while the output is on. The valve needs about 25 psi in the tank to switch.</p>
+<h3>Size the mechanism for its last stroke</h3>
+<p>The force falls from 170 N to 0 over 10 cycles, about 17 N per cycle. The stroke is always the full 50 mm, and only the force changes. A mechanism that must fire five times has to work with about 102 N, not 170 N.</p>
+<p>The return spring always pulls with 6 N. It cannot retract a load. Use gravity, rubber bands or a second mechanism to bring the load back.</p>
+<table><tr><th>Cylinder</th><th>Festo ESNU-20-50-P-A</th></tr><tr><td>Bore</td><td>20 mm</td></tr><tr><td>Stroke</td><td>50 mm</td></tr><tr><td>First stroke</td><td>170 N</td></tr><tr><td>Return force</td><td>6 N</td></tr><tr><td>Motion</td><td>Fully extended or fully retracted</td></tr></table>
+<h3>Connect the circuit</h3>
+<m-fig k="pneumatic" c="Air circuit. 4 mm tube runs from the pump to the tank, and 6 mm tube runs from the tank to the valve and cylinder."></m-fig>
+<m-photo s="pneu-kit.jpg" c="Tank, cylinders, valves, T-connector and tubing."></m-photo>
+<p>The T-connector drives two cylinders from one valve. Both move together and share the air, so the tank runs down faster.</p>
+<m-slot></m-slot>
+<h3>Wire the valves</h3>
+<m-fig k="valves" c="Two valves on DO1 and DO2 of #6."></m-fig>
+<h3>Charge the tank</h3>
+<ol><li>Put on safety glasses. Point the cylinders away from people and secure them.</li><li>Turn every valve output off.</li><li>Push the pump's 4 mm tube into the one-way coupler at the pressure gauge.</li><li>Pump to 100 psi (7 bar) or less. Fittings become unreliable above this pressure.</li><li>Pull the tube out of the tank before disconnecting the pump. The one-way coupler holds the air.</li><li>Watch the gauge for one minute. A falling reading means a leak.</li></ol>
+</section>
+
+<section id="outputs-gate" data-g="Outputs" data-t="Competition mode">
+<p class="lead">Competition mode allows motion only while the track circuit is closed. It prevents a false start and stops every output when the match ends.</p>
+<m-demo id="competitionMode"></m-demo>
+<h3>What it does</h3>
+<p>Call <code>robot.competitionMode(true);</code> once in <code>setup()</code>. An output then runs only when two conditions are true: the sketch commands it, and the track has been closed for 20 ms. When the track opens for 20 ms, both motors and all four MOSFET outputs turn off.</p>
+<div class="warn"><b>Turn every output off when the match ends.</b> The library remembers the last command. An output left on in the sketch starts again as soon as the track closes for the next match.</div>
+<p>Inputs, timers and the rest of the sketch keep running while the track is open.</p>
+<h3>Testing without the track</h3>
+<m-fig k="plugs" c="Banana plugs on #1. Touching the tips together closes the track circuit."></m-fig>
+<p>Close #1 with the banana plugs or a switch. The track supplies no power and no data, only a closed circuit between D37 and GND.</p>
+<p>Full reference: <a href="#fn-competitionMode">competitionMode()</a> and <a href="#fn-trackCircuit">trackCircuit()</a>.</p>
+</section>
+
+<section id="loop" data-g="Programming" data-t="How loop() runs" data-full="loop"></section>
+<section id="timing" data-g="Programming" data-t="Timing without delay()" data-full="timing"></section>
+<section id="statemachine" data-g="Programming" data-t="State machines" data-full="statemachine"></section>
+<section id="parallel" data-g="Programming" data-t="Machines side by side" data-full="parallel"></section>
+<section id="timeouts" data-g="Programming" data-t="Timeouts and fail-safes" data-full="timeouts"></section>
+<section id="intervaltimer" data-g="Programming" data-t="Running code on a hardware timer">
+<p class="lead">An IntervalTimer runs a short function at a fixed interval, no matter what <code>loop()</code> is doing. Most robots do not need one. Use <a href="#timing">millis()</a> first.</p>
+<table><tr><th>Method</th><th>Timing</th><th>Blocks loop()</th></tr><tr><td><code>delay()</code></td><td>Stops the sketch</td><td>Yes</td></tr><tr><td><code>millis()</code></td><td>About 1 ms, if <code>loop()</code> is fast</td><td>No</td></tr><tr><td><code>IntervalTimer</code></td><td>Within microseconds</td><td>No</td></tr></table>
+<pre>IntervalTimer sampler;
+volatile long ticks = 0;       // volatile: changed inside an interrupt
+
+void onTick() {                // keep this function very short
+  ticks = ticks + 1;
+}
+
+void setup() {
+  sampler.begin(onTick, 1000); // every 1000 microseconds
+}</pre>
+<h3>Rules</h3>
+<ul><li>The Teensy 4.1 has four IntervalTimers. The library uses one for debouncing and competition mode, which leaves three.</li><li>Never print, wait or read a range sensor inside the timer function. The rest of the sketch stops until it returns.</li><li>Declare any variable shared with <code>loop()</code> as <code>volatile</code>.</li><li>Output calls made inside the function act at once. Telemetry and SD logging report them on the next library call from <code>loop()</code>.</li></ul>
+</section>
+<section id="example" data-g="Programming" data-t="Complete robot sketch">
+<p class="lead">This sketch combines the previous chapters. It waits for the track, drives until a limit switch or a distance reading stops it, fires a solenoid, and rearms for the next match without a power cycle.</p>
+<h3>Behavior</h3>
+<table><tr><th>State</th><th>Outputs</th><th>Leaves when</th></tr><tr><td><span class="tok-st">WAIT</span></td><td>All off</td><td>The track closes</td></tr><tr><td><span class="tok-st">DRIVE</span></td><td>Motor 1 forward</td><td>The limit switch opens, a target is within 15 cm, or 5 s pass</td></tr><tr><td><span class="tok-st">FIRE</span></td><td>DO1 on</td><td>0.5 s passes</td></tr><tr><td><span class="tok-st">DONE</span></td><td>All off</td><td>The track opens</td></tr></table>
+<pre data-run="Complete robot sketch">#include &lt;me2110.h&gt;
+me2110 robot(1);
+
+enum RobotState { WAIT, DRIVE, FIRE, DONE };
+RobotState state = WAIT;
+unsigned long entered = 0;     // when the current state began
+
+void go(RobotState next) {
+  state = next;
+  entered = millis();
+}
+
+void setup() {
+  robot.competitionMode(true); // outputs run only while the track is closed
+  robot.debounceInputs(15);    // filter contact bounce
+  robot.telemetry(true);       // allow live viewing and named SD logs
+  robot.watch("state", state);
+}
+
+void loop() {
+  // 1. Read every input once
+  int track = robot.trackCircuit();
+  int limit = robot.readButton(4);     // wired NC: 0 = pressed or broken wire
+  int cm    = robot.readUltrasonic();  // -1 = no echo
+  unsigned long inState = millis() - entered;
+
+  // 2. Decide
+  if (track == 0) {
+    if (state != WAIT) go(WAIT);       // match over: rearm
+  } else if (state == WAIT) {
+    go(DRIVE);
+  } else if (state == DRIVE) {
+    bool nearTarget = cm &gt;= 0 &amp;&amp; cm &lt; 15;
+    if (limit == 0 || nearTarget || inState &gt;= 5000) go(FIRE);
+  } else if (state == FIRE) {
+    if (inState &gt;= 500) go(DONE);
+  }
+
+  // 3. Command every output on every pass
+  robot.moveMotor(1, 1, state == DRIVE ? 180 : 0);
+  robot.digital(1, state == FIRE ? 1 : 0);
+}</pre>
+<h3>Why it is built this way</h3>
+<ul><li><b>Inputs are read once per pass,</b> so every decision in the pass uses the same values.</li><li><b>Every output is commanded on every pass</b> from the state alone, so nothing is left on by accident.</li><li><b>The 5 s timeout</b> keeps a failed sensor from holding the robot in <span class="tok-st">DRIVE</span> for the whole match.</li><li><b>The limit switch is wired to NC,</b> so a broken wire stops the motor.</li><li><b>An open track returns to WAIT,</b> so touching the banana plugs together during setup does not use up the run. Once released, the robot is ready again.</li></ul>
+</section>
+
+<!--FUNCTIONS-->
+
+<section id="telemetry-live" data-g="Data and debugging" data-t="Watch a robot live">
+<p class="lead">The Logic Sandbox can show a running robot over USB: commanded outputs, inputs, the competition gate and any named variable.</p>
+<ol><li>Add <code>robot.telemetry(true);</code> to <code>setup()</code>.</li><li>Add <code>robot.watch("name", variable);</code> for each value to see, up to 16.</li><li>Upload the sketch and close the Serial Monitor.</li><li>Open the <a href="https://me2110.martinjacobson.com/me2110-logic-sandbox/">Logic Sandbox</a> in Chrome or Edge. On the Analysis page, open the <b>Hardware</b> tab and press <b>Connect Teensy</b>.</li></ol>
+<p>Store the robot's state in an <code>enum</code>. Every change is recorded and shown by name. A number that changes quickly is sent at most every 20 ms.</p>
+<p>Reference: <a href="#fn-telemetry">telemetry()</a> and <a href="#fn-watch">watch()</a>.</p>
+</section>
+<section id="sdcard" data-g="Data and debugging" data-t="Log a run to an SD card">
+<p class="lead">With a microSD card in the Teensy, the library records every session automatically. No change to the sketch is needed.</p>
+<h3>Record</h3>
+<ol><li>Use a card of 32 GB or less, formatted as FAT32. The library refuses exFAT cards.</li><li>With the power off, push the card into the slot on the Teensy until it clicks. The contacts face the board.</li><li>Turn the power on and run the robot. The library creates <code>RUN_0001.TXT</code>, then <code>RUN_0002.TXT</code> at the next power-up.</li><li>Turn the power off and remove the card. Data reaches the card within about 0.2 s, so cutting the power is safe.</li></ol>
+<m-photo s="sdcard.jpg" c="The microSD slot on the Teensy, at the end opposite the USB port." w="520"></m-photo>
+<h3>Read</h3>
+<p>In the <a href="https://me2110.martinjacobson.com/me2110-logic-sandbox/">Logic Sandbox</a>, open the <b>Hardware</b> tab on the Analysis page, press <b>Open SD log</b> and choose the file. It plots the run on a timeline.</p>
+<h3>Get useful data</h3>
+<ul><li>Add <code>robot.telemetry(true);</code> and <code>robot.watch()</code> to record named variables. See <a href="#telemetry-live">Watch a robot live</a>.</li><li>Text from <code>Serial.print()</code> is not logged. Watch the variable instead.</li><li><code>robot.sdLogging()</code> returns true while logging. Use it to light the LED on D13.</li></ul>
+<div class="todo"><b>To confirm</b> SD logging has not been tested on hardware yet. The PDF manual shows a sketch that writes its own file with <code>SD.begin()</code>. It is left out here because the library and the sketch would write to one card at the same time.</div>
+</section>
+<section id="fuses" data-g="Data and debugging" data-t="Fuses and status LEDs">
+<p class="lead">Every supply on the board has a status LED and a fuse. Turn the #3 Power Switch ON and look for an LED that is dark.</p>
+<m-fuses></m-fuses>
+<h3>Fuse list</h3>
+<table id="fusetable"></table>
+<p>LED 0 lights while the track circuit is closed. The two motor LEDs show commands, not supplies. If every supply LED is lit but one motor does not run, check that motor's fuse: F5 for M1, F6 for M2.</p>
+<div class="todo"><b>To confirm</b> The PDF manual contradicts itself. Its fuse map and arrows link the Teensy and L298 LEDs to F3 and F4, but its checklist names F5 and F6. It also swaps F7 and F8 between the two. This page follows the function of each fuse in the fuse map. Check it against a real board.</div>
+</section>
+<section id="troubleshooting" data-g="Data and debugging" data-t="Troubleshooting">
+<p class="lead">First decide whether the fault is in the hardware or the code. Upload the kit test sketch from <b>File &gt; Examples &gt; me2110</b>. If the part works with the test sketch, the fault is in the robot sketch.</p>
+<h3>Hardware</h3>
+<details><summary>A sensor or switch does not respond</summary><ol><li>Confirm that the #3 Power Switch is ON.</li><li>Compare each wire with the wiring figure, label to label.</li><li>Pull on each wire at the terminal block. Check that the metal gate holds bare copper.</li><li>Check the matching status LED in <a href="#fuses">Fuses and status LEDs</a>.</li><li>Swap in a part that is known to work.</li></ol></details>
+<details><summary>A motor does not turn, or turns slowly</summary><ol><li>If competition mode is on, close the track circuit.</li><li>Command speed 255. If the motor now turns, the earlier value was in the <a href="#motors">deadband</a>.</li><li>Check F2, then F5 for M1 or F6 for M2.</li><li>Disconnect the mechanism. If the motor turns freely, the load or friction is too high.</li></ol></details>
+<details><summary>A solenoid or valve does not switch</summary><ol><li>If competition mode is on, close the track circuit.</li><li>Check that the output number in <code>robot.digital()</code> matches the terminal.</li><li>Measure the voltage across DO+ and DO- while the output is on. It should read about 12 V.</li><li>For a valve, confirm at least 25 psi in the tank.</li></ol></details>
+<details><summary>The LIDAR returns -1</summary><ol><li>Check for swapped SDA and SCL wires.</li><li>Confirm the ground wire. #13 has no GND terminal, so it must go to another connector.</li><li>Turn the #3 Power Switch ON. The library tries the sensor again once per second.</li></ol></details>
+<details><summary>The potentiometer reads 0 or 1023 all the time</summary><p>The wiper is not on A2. It is the middle terminal.</p></details>
+<h3>Uploading</h3>
+<details><summary>The sketch verifies but does not upload</summary><p>Select the Teensy under <b>Tools &gt; Port</b> again. Close any program that uses the port, including the Logic Sandbox. Try another USB cable, because some cables carry power only.</p></details>
+<details><summary>VL53L0X.h: No such file or directory</summary><p>The LIDAR library is missing. See <a href="#install">Install the software</a>.</p></details>
+<details><summary>Redefinition errors for robot, setup or loop</summary><p>The sketch folder holds two programs. Create a new sketch with <b>File &gt; New Sketch</b> instead of adding a tab.</p></details>
+<details><summary>The Arduino IDE does not open</summary><p>Delete the hidden <code>.arduinoIDE</code> folder in the home folder. If the IDE still fails, reinstall it and add Teensy support again.</p></details>
+<h3>Code</h3>
+<details><summary>An action happens many times for one press</summary><p>The sketch acts on the level instead of the edge. See <a href="#edge">Rising and falling edges</a>, and add <a href="#debounce">debouncing</a>.</p></details>
+<details><summary>The robot reacts late or misses inputs</summary><p>Look for <code>delay()</code> and for <code>while</code> loops that wait. See <a href="#timing">Timing without delay()</a>.</p></details>
+<details><summary>The robot stops as if something is close, but nothing is there</summary><p>The sketch treats -1 as a distance. Test <code>d &gt;= 0</code> before comparing. See <a href="#smooth">Smoothing sensor readings</a>.</p></details>
+<details><summary>Outputs run on the bench but not on the track, or the reverse</summary><p>Check <a href="#outputs-gate">competition mode</a> and the track wiring on #1.</p></details>
+</section>
+
+<section id="pins" data-g="Reference" data-t="Pin reference"><p class="lead">Use library functions for every pin in this table except D13.</p>
+<p><input id="pinfilter" type="search" placeholder="Filter by pin, connector or function" aria-label="Filter pins"></p><div class="scroll"><table id="pintable"></table></div></section>
+<section id="spi" data-g="Reference" data-t="Adding an SPI sensor">
+<p class="lead">Connector #8 carries four switch inputs by default. The same pins are the Teensy's second SPI bus, SPI1, for a sensor that is not in the kit.</p>
+<div class="warn"><b>Get approval first.</b> Send the part number, the datasheet link and what the sensor does for the robot. The course does not supply these sensors or help debug them.</div>
+<table><tr><th>Pin</th><th>Switch input</th><th>SPI1 signal</th></tr><tr><td>D27</td><td><code>readButton(4)</code></td><td>SCK1, clock</td></tr><tr><td>D26</td><td><code>readButton(5)</code></td><td>MOSI1, data to the sensor</td></tr><tr><td>D1</td><td><code>readButton(6)</code></td><td>MISO1, data from the sensor</td></tr><tr><td>D0</td><td><code>readButton(7)</code></td><td>CS1, chip select</td></tr></table>
+<p>Choose one role for the whole connector. After <code>SPI1.begin()</code>, inputs 4 to 7 no longer work as switches.</p>
+<pre>#include &lt;SPI.h&gt;
+#include &lt;me2110.h&gt;
+me2110 robot(1);
+const int CS_PIN = 0;
+
+void setup() {
+  pinMode(CS_PIN, OUTPUT);
+  digitalWrite(CS_PIN, HIGH);   // sensor not selected
+  SPI1.begin();                 // SPI1, not SPI
+}
+
+void loop() {
+  SPI1.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));
+  digitalWrite(CS_PIN, LOW);
+  byte value = SPI1.transfer(0x00);
+  digitalWrite(CS_PIN, HIGH);
+  SPI1.endTransaction();
+}</pre>
+<p>Take the clock speed, bit order and mode from the sensor's datasheet. Most sensor libraries use the first SPI bus by default, so pass <code>&amp;SPI1</code> to them.</p>
+<p>Suitable parts include the HX711 load cell amplifier, MAX31855 thermocouple amplifier, AS5048A magnetic angle sensor and MFRC522 RFID reader. The HX711 uses its own two-wire protocol, not SPI, and can use two of these pins. Confirm that the sensor uses 3.3 V signals.</p>
+</section>
+<section id="ai" data-g="Reference" data-t="Using AI assistants">
+<p class="lead">An AI assistant does not know this library or driver board. Paste the briefing below as the first message, or it will write generic Arduino code that does not run on this hardware.</p>
+<p>Cite AI use as the syllabus requires. Every team member must be able to explain every line of the robot's code.</p>
+<pre data-lang="text" id="aibrief">I am working on a robot for ME2110 at Georgia Tech. It uses a Teensy 4.1 on a
+custom driver board and the course library "me2110" (v1.3.0). Use only this
+library for hardware. Do not call digitalWrite, analogWrite, digitalRead,
+analogRead or pinMode on any pin the library uses.
+
+SETUP
+  #include &lt;me2110.h&gt;
+  me2110 robot(1);                    // file scope, one object
+  robot.competitionMode(true);        // outputs run only while the track is closed
+  robot.debounceInputs(15);           // filters readButton(), sampled in a timer
+
+OUTPUTS
+  robot.moveMotor(mot, dir, spd)      // mot 1-2, dir 1 forward 2 reverse, spd 0-255
+  robot.digital(pin, io)              // pin 1-4, io 1 on 0 off
+  Outputs hold their last command. With competition mode on, an output left on
+  starts again when the track next closes, so command everything off at match end.
+
+INPUTS
+  robot.readButton(n)                 // 1 = circuit closed, 0 = open. n = 1-9
+                                      // 1 track, 2-3 shared with encoder,
+                                      // 4-7 SPI1 port, 8-9 analog port
+  robot.trackCircuit()                // same as readButton(1)
+  robot.readPOT()                     // 0-1023
+  robot.readUltrasonic()              // cm, -1 = no echo. New value every ~60 ms
+  robot.readLIDAR()                   // mm, -1 = failed, 8190 = no target. ~33 ms
+  robot.ultrasonicReady()             // true once per new measurement, misses included
+  robot.lidarReady()                  // same for the LIDAR
+  The distance calls do not wait. They return the latest measurement. Average or
+  count misses only when the matching ...Ready() call returns true.
+
+ENCODER
+  void encHandler() { robot.doEncoder(); }
+  attachInterrupt(digitalPinToInterrupt(2), encHandler, CHANGE);
+  attachInterrupt(digitalPinToInterrupt(3), encHandler, CHANGE);
+  robot.encoderCount(), robot.encoderDir()
+
+DATA
+  robot.telemetry(true), robot.watch("name", variable), robot.sdLogging()
+  The library logs to the Teensy SD card by itself. Do not write SD card code.
+
+RULES
+  1. Never invent a library function. If something is missing, say so.
+  2. No delay() longer than 10 ms and no while loops that wait. Use millis().
+  3. Use an enum and a state machine for sequences.
+  4. Check for -1 before using any distance.
+  5. Detect edges for actions that happen once per press.
+  6. Ask before guessing a pin, a connection or a competition rule.</pre>
+<p>If the reply calls a function that is not in this list, such as <code>robot.driveForward()</code>, reject it and point the assistant back to the briefing.</p>
+</section>

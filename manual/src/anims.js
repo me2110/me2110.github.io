@@ -1,0 +1,205 @@
+// Animations drawn for the manual. Same drawing kit (K) as the Logic Sandbox demos.
+// Each entry: (box, K) => ({ tick(dt) }) or nothing for a static, control-driven figure.
+(function () {
+const A = window.ManualAnims = {};
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const line = (g, pts, color, lw = 3, dash) => { g.save(); g.strokeStyle = color; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; if (dash) g.setLineDash(dash); g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.restore(); };
+const dot = (g, x, y, r, fill, stroke) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = fill; g.fill(); if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1.6; g.stroke(); } };
+// dots that travel along a polyline
+function flow(g, pts, s, color, gap = 26, r = 3) {
+  const seg = []; let L = 0;
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push([L, d, pts[i - 1], pts[i]]); L += d; }
+  for (let p = ((s % gap) + gap) % gap; p < L; p += gap) { const q = seg.find(k => p <= k[0] + k[1]); if (!q) continue; const f = (p - q[0]) / q[1]; dot(g, q[2][0] + (q[3][0] - q[2][0]) * f, q[2][1] + (q[3][1] - q[2][1]) * f, r, color); }
+}
+
+// ---------------------------------------------------------------- PWM
+A.pwm = function (box, K) {
+  const C = K.C, cv = K.canvas(620, 262), call = K.call(), msg = K.msg();
+  let spd = 128, load = 60, phase = 0, ang = 0, slow = 0;
+  const sD = K.stat('Duty cycle'), sV = K.stat('Average voltage'), sM = K.stat('Motor');
+  const s1 = K.slider({ label: 'Speed value', min: 0, max: 255, value: spd, wide: true, on: v => { spd = v; upd(); } });
+  const s2 = K.slider({ label: 'Load', min: 20, max: 140, value: load, fmt: v => v < 55 ? 'light' : v < 100 ? 'medium' : 'heavy', on: v => { load = v; upd(); } });
+  const pre = [0, 64, 128, 191, 255].map(v => K.btn(String(v), () => { spd = v; s1.set(v); upd(); }));
+  box.append(call.el, cv.el, K.row(s1.el, ...pre), K.row(s2.el), K.stats(sD, sV, sM), msg.el);
+  const turning = () => spd >= load;
+  function upd() {
+    call.set(`robot.moveMotor(1, 1, ${spd});`);
+    sD.set(Math.round(spd / 2.55) + '%'); sV.set((spd / 255 * 12).toFixed(1) + ' V');
+    sM.set(spd === 0 ? 'stopped' : turning() ? 'turning' : 'stalled', spd && !turning() ? 'bad' : turning() ? 'good' : '');
+    msg.set(spd === 0 ? 'No pulses: the motor coasts to a stop.' : !turning() ? 'Deadband: the average torque is too small to overcome friction, so the motor hums and does not turn.' : spd === 255 ? 'The output stays on for the whole cycle: full power and full torque.' : `Each pulse still reaches 12 V. It is on for ${Math.round(spd / 2.55)}% of the cycle, and the motor responds to the average.`, spd && !turning() ? 'warn' : '');
+    draw();
+  }
+  function draw() {
+    const g = cv.ctx, x0 = 52, w = 400, y0 = 40, hh = 150, per = 100, d = spd / 255, Y = v => y0 + hh - v / 12 * hh;
+    cv.clear(); K.text(g, 'Voltage at the motor', x0, 18, { size: 13, weight: 650, color: C.text });
+    for (const v of [0, 6, 12]) { line(g, [[x0, Y(v)], [x0 + w, Y(v)]], C.line, 1); K.text(g, v + ' V', x0 - 8, Y(v), { align: 'right', size: 12, color: C.text3 }); }
+    g.save(); g.beginPath(); g.rect(x0, 0, w, 262); g.clip();
+    const pts = [];
+    for (let k = -1; k < w / per + 1; k++) { const x = x0 + k * per + phase; if (d > 0) { g.fillStyle = 'rgba(234,170,0,.24)'; g.fillRect(x, Y(12), per * d, hh); } if (d >= 1) pts.push([x, Y(12)], [x + per, Y(12)]); else if (d <= 0) pts.push([x, Y(0)], [x + per, Y(0)]); else pts.push([x, Y(0)], [x, Y(12)], [x + per * d, Y(12)], [x + per * d, Y(0)], [x + per, Y(0)]); }
+    line(g, pts, C.navy, 2.6);
+    // one period, marked
+    const px = x0 + per + phase;
+    line(g, [[px, 206], [px + per, 206]], C.text2, 1.4); line(g, [[px, 201], [px, 211]], C.text2, 1.4); line(g, [[px + per, 201], [px + per, 211]], C.text2, 1.4);
+    K.text(g, 'one cycle', px + per / 2, 219, { align: 'center', size: 12 });
+    g.restore();
+    line(g, [[x0, Y(12 * d)], [x0 + w, Y(12 * d)]], C.bad, 2, [7, 5]);
+    K.text(g, `average ${(12 * d).toFixed(1)} V`, x0 + w - 4, Y(12 * d) + (d > .85 ? 13 : -11), { align: 'right', size: 12.5, weight: 700, color: C.bad });
+    K.text(g, 'Shaded: output on. Shown about 10,000 times slower than real.', x0, 246, { size: 12, color: C.text3 });
+    const on = turning() && spd > 0, hum = spd > 0 && !on ? Math.sin(slow * .09) * .025 : 0;
+    K.wheel(g, 542, 112, 52, ang + hum, on ? C.navy : spd ? C.bad : C.text3);
+    K.text(g, on ? 'turning' : spd ? 'stalled' : 'stopped', 542, 186, { align: 'center', size: 13, weight: 650, color: on ? C.navy : spd ? C.bad : C.text3 });
+  }
+  upd();
+  return { tick(dt) { slow += dt; phase = (phase + dt * .022) % 100; if (turning() && spd) ang += dt * .0065 * (spd - load * .7) / 180; draw(); } };
+};
+
+// ---------------------------------------------------------------- switch contacts
+A.contact = function (box, K) {
+  const C = K.C, cv = K.canvas(620, 270), msg = K.msg(); let nc = false, press = 0, p = 0, s = 0, cut = false;
+  const sP = K.stat('D27 voltage'), sR = K.stat('readButton(4)');
+  const seg = K.seg({ label: 'Signal wire on', options: [[0, 'NO'], [1, 'NC']], value: 0, on: v => { nc = !!v; } });
+  const ct = K.toggle({ label: 'Cut the signal wire', on: v => { cut = v; } });
+  box.append(cv.el, K.row(K.hold('Hold to press the lever', () => { press = 1; }, () => { press = 0; }), seg.el, ct.el), K.stats(sP, sR), msg.el);
+  function draw() {
+    const g = cv.ctx; cv.clear();
+    const down = p > .72, closed = (nc ? p < .28 : down) && !cut;
+    // housing
+    g.fillStyle = '#eef0f3'; K.rr(g, 40, 82, 290, 118, 10); g.fill(); g.strokeStyle = '#1a1a1a'; g.lineWidth = 2; g.stroke();
+    // external lever with roller
+    const tipY = 34 + 26 * p; line(g, [[70, 78], [286, tipY + 12]], '#1a1a1a', 4); dot(g, 290, tipY, 13, '#fff', '#1a1a1a');
+    // plunger
+    const px = 188, py = 56 + 13 * p; g.fillStyle = '#c0392b'; g.fillRect(px - 8, py, 16, 58 + 8 * p); g.strokeStyle = '#1a1a1a'; g.lineWidth = 1.4; g.strokeRect(px - 8, py, 16, 58 + 8 * p);
+    // contacts: NC above, NO below; the moving blade is hinged at COM
+    const hx = 78, hy = 142, tx = 262, ty = 122 + 38 * Math.min(1, Math.max(0, (p - .28) / .44));
+    line(g, [[hx, hy], [tx, ty]], '#7a4a12', 5); dot(g, hx, hy, 6, '#7a4a12'); dot(g, tx, ty, 7, '#EAAA00', '#7a4a12');
+    dot(g, tx, 108, 7, '#d3d7dd', '#1a1a1a'); dot(g, tx, 175, 7, '#d3d7dd', '#1a1a1a');
+    line(g, [[tx + 8, 108], [350, 108]], '#5a616c', 3); line(g, [[tx + 8, 175], [350, 175]], '#5a616c', 3); line(g, [[hx, hy + 6], [hx, 226]], '#5a616c', 3);
+    K.text(g, 'NC', 312, 95, { size: 14, weight: 700, color: nc ? C.navy : C.text3 }); K.text(g, 'NO', 312, 190, { size: 14, weight: 700, color: nc ? C.text3 : C.navy }); K.text(g, 'COM', 90, 216, { size: 14, weight: 700, color: C.navy });
+    // board
+    g.fillStyle = '#0e2f4f'; K.rr(g, 470, 60, 130, 190, 12); g.fill();
+    const yy = nc ? 108 : 175, sig = [[tx + 7, yy], [470, yy]], gnd = [[hx, 226], [hx, 238], [470, 238]];
+    line(g, gnd, '#222', 4); line(g, [[350, yy], [470, yy]], cut ? '#fff' : '#27ae60', 4);
+    if (cut) { line(g, [[350, yy], [396, yy]], '#27ae60', 4); line(g, [[424, yy + 7], [440, yy], [470, yy]], '#27ae60', 4); K.text(g, 'cut', 410, yy - 14, { align: 'center', size: 13, weight: 700, color: C.bad }); }
+    K.text(g, 'D27', 484, yy, { size: 14, weight: 700, mono: true, color: '#fff' }); K.text(g, 'GND', 484, 238, { size: 14, weight: 700, mono: true, color: '#fff' });
+    K.text(g, '3.3 V', 562, 78, { align: 'center', size: 12, weight: 600, color: '#ffb3a8' });
+    line(g, [[562, 88], [562, 98]], '#ff8b7d', 2); line(g, [[562, 98], [555, 102], [569, 108], [555, 114], [569, 120], [562, 124], [562, yy], [526, yy]], '#ff8b7d', 2);
+    K.text(g, 'pull-up', 540, 142, { align: 'center', size: 11, color: '#d8e2ec' });
+    if (closed) flow(g, [[526, yy], [470, yy], [tx, yy], [tx, ty], [hx, hy], [hx, 238], [470, 238]], s, '#EAAA00', 30, 3.6);
+    K.text(g, 'pressed', 40, 20, { size: 13, weight: 650, color: down ? C.navy : 'rgba(0,0,0,0)' });
+    sP.set(closed ? '0 V' : '3.3 V'); sR.set(closed ? '1' : '0', closed ? 'good' : '');
+    msg.set(cut ? 'The wire is cut, so no current can flow. The pull-up holds the pin at 3.3 V and the input reads 0, pressed or not. On NC this looks like a pressed switch and stops the robot.' : closed ? 'Closed circuit: current flows from the pull-up through the contacts to GND and pulls the pin to 0 V.' : 'Open circuit: nothing pulls the pin down, so the pull-up holds it at 3.3 V.', cut && !nc ? 'warn' : '');
+  }
+  draw(); return { tick(dt) { p += Math.sign(press - p) * Math.min(Math.abs(press - p), dt / 140); s += dt * .05; draw(); } };
+};
+
+// ---------------------------------------------------------------- edges, pass by pass
+A.edges = function (box, K) {
+  const C = K.C, cv = K.canvas(620, 250), msg = K.msg(), call = K.call(), N = 14;
+  const now = [0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0]; let i = 0, acc = 0, mode = 'rise', auto = true;
+  const sT = K.stat('Times the action ran', '0'), sL = K.stat('With a level test', '0');
+  const play = K.btn('Run', () => { auto = !auto; lab(); });
+  const lab = () => { play.textContent = auto ? 'Hold' : 'Run'; };
+  const seg = K.seg({ label: 'Detect', options: [['rise', 'Rising edge'], ['fall', 'Falling edge']], value: mode, on: v => { mode = v; draw(); } });
+  box.append(call.el, cv.el, K.row(K.btn('Next pass', () => { auto = false; lab(); step(); }, 'primary'), play, seg.el), K.stats(sT, sL), msg.el);
+  const prev = k => k ? now[k - 1] : 0, isE = k => mode === 'rise' ? now[k] === 1 && prev(k) === 0 : now[k] === 0 && prev(k) === 1;
+  function step() { i = (i + 1) % N; acc = 0; draw(); }
+  function draw() {
+    const g = cv.ctx, x0 = 92, cw = 37, X = k => x0 + k * cw; cv.clear();
+    call.set(mode === 'rise' ? 'if (now == 1 && last == 0) { /* act once */ }' : 'if (now == 0 && last == 1) { /* act once */ }');
+    g.fillStyle = '#fdf3d3'; g.fillRect(X(i), 8, cw, 214); if (i) { g.fillStyle = '#e9eff6'; g.fillRect(X(i - 1), 124, cw, 38); }
+    K.text(g, 'Switch', 8, 44, { size: 13, weight: 650, color: C.text }); K.text(g, 'closed', 84, 26, { size: 11, align: 'right', color: C.text3 }); K.text(g, 'open', 84, 64, { size: 11, align: 'right', color: C.text3 });
+    const pts = []; for (let k = 0; k < N; k++) { const y = now[k] ? 26 : 64; pts.push([X(k), y], [X(k) + cw, y]); }
+    line(g, pts, C.line2, 3); line(g, pts.slice(0, (i + 1) * 2), C.navy, 3.4);
+    K.text(g, 'now', 84, 105, { size: 14, mono: true, weight: 600, align: 'right', color: C.text }); K.text(g, 'last', 84, 143, { size: 14, mono: true, weight: 600, align: 'right', color: C.text }); K.text(g, 'edge', 84, 190, { size: 14, mono: true, weight: 600, align: 'right', color: C.text });
+    let n = 0, lv = 0;
+    for (let k = 0; k <= i; k++) {
+      const c = X(k) + cw / 2, cur = k === i;
+      for (const [v, y] of [[now[k], 105], [prev(k), 143]]) K.text(g, String(v), c, y, { size: cur ? 19 : 15, mono: true, weight: cur ? 700 : 500, align: 'center', color: cur ? C.navy : C.text2 });
+      if (isE(k)) { n++; g.fillStyle = C.good; K.rr(g, X(k) + 3, 174, cw - 6, 32, 7); g.fill(); K.text(g, 'act', c, 190, { size: 13, weight: 700, align: 'center', color: '#fff' }); } else K.text(g, '·', c, 190, { size: 16, align: 'center', color: C.text3 });
+      if (now[k] === (mode === 'rise' ? 1 : 0)) lv++;
+    }
+    line(g, [[x0, 84], [x0 + N * cw, 84]], C.line, 1); line(g, [[x0, 166], [x0 + N * cw, 166]], C.line, 1);
+    K.text(g, 'Each column is one pass of loop(). A real loop makes thousands of passes per press.', x0, 238, { size: 12, color: C.text3 });
+    sT.set(String(n), 'good'); sL.set(String(lv), lv > n ? 'bad' : '');
+    const a = now[i], b = prev(i);
+    msg.set(a === b ? `now = ${a} and last = ${b}. Nothing changed, so there is no edge${a && mode === 'rise' ? ', even though the switch is still held' : ''}.` : a ? `now = 1 and last = 0. The switch closed on this pass: a rising edge.` : `now = 0 and last = 1. The switch opened on this pass: a falling edge.`, isE(i) ? 'good' : '');
+  }
+  if (reduce) auto = false; lab(); draw();
+  return { tick(dt) { if (!auto) return; acc += dt; if (acc > (isE(i) ? 1900 : 800)) step(); } };
+};
+
+// ---------------------------------------------------------------- solenoid force
+A.solenoid = function (box, K) {
+  const C = K.C, cv = K.canvas(620, 300), msg = K.msg(); let ext = 12.7, on = 0; const pos = { s: 12.7, l: 12.7 };
+  const D = { s: { n: '¼ in plunger', max: 12.7, a: [1.27, 5.5], b: [12.7, .83], col: C.blue }, l: { n: '11 mm plunger', max: 25.4, a: [2.54, 7.8], b: [25.4, .28], col: '#c9791b' } };
+  for (const k in D) { const d = D[k]; d.m = Math.log(d.a[1] / d.b[1]) / Math.log(d.a[0] / d.b[0]); d.F = x => d.b[1] * Math.pow(x / d.b[0], d.m); }
+  const sS = K.stat('¼ in plunger'), sL = K.stat('11 mm plunger');
+  const sl = K.slider({ label: 'Plunger pulled out', min: 1.5, max: 25.4, step: .1, value: ext, wide: true, fmt: v => v.toFixed(1) + ' mm', on: v => { ext = v; on = 0; pos.s = Math.min(v, 12.7); pos.l = v; draw(); } });
+  box.append(cv.el, K.row(sl.el, K.hold('Hold to energize', () => { on = 1; }, () => { on = 0; })), K.stats(sS, sL), msg.el);
+  function body(g, y, k) {
+    const d = D[k], r = k === 's' ? 17 : 23, sc = 4.4, x = 26 + 25.4 * sc; const e = pos[k];
+    g.fillStyle = '#e9ecef'; g.fillRect(x - e * sc - 4, y - r * .4, e * sc + 24, r * .8); g.strokeStyle = '#1a1a1a'; g.lineWidth = 1.5; g.strokeRect(x - e * sc - 4, y - r * .4, e * sc + 24, r * .8);
+    g.fillStyle = on ? '#EAAA00' : '#aeb5bd'; K.rr(g, x, y - r, 78, r * 2, 5); g.fill(); g.stroke();
+    K.text(g, d.n, 26, y - r - 13, { size: 13, weight: 650, color: d.col });
+  }
+  function draw() {
+    const g = cv.ctx, x0 = 290, w = 312, y0 = 26, hh = 216, X = v => x0 + v / 25.4 * w, Y = f => y0 + hh - f / 9 * hh; cv.clear();
+    body(g, 80, 's'); body(g, 190, 'l'); K.text(g, on ? 'Coil on' : 'Coil off', 26, 250, { size: 13, weight: 650, color: on ? C.warn : C.text3 });
+    for (const f of [0, 3, 6, 9]) { line(g, [[x0, Y(f)], [x0 + w, Y(f)]], C.line, 1); K.text(g, f + ' N', x0 - 7, Y(f), { size: 12, align: 'right', color: C.text3 }); }
+    for (const v of [0, 5, 10, 15, 20, 25]) K.text(g, String(v), X(v), y0 + hh + 14, { size: 12, align: 'center', color: C.text3 });
+    K.text(g, 'plunger pulled out (mm)', x0 + w / 2, y0 + hh + 33, { size: 12.5, align: 'center' }); K.text(g, 'pull force', x0, 12, { size: 12.5 });
+    for (const k in D) { const d = D[k], pts = []; for (let v = d.a[0]; v <= d.max + .01; v += .2) pts.push([X(v), Y(d.F(v))]); line(g, pts, d.col, 2.6); for (const q of [d.a, d.b]) dot(g, X(q[0]), Y(q[1]), 4, '#fff', d.col); }
+    K.text(g, '¼ in', X(1.27) - 2, Y(5.5) - 12, { align: 'center', size: 12, weight: 700, color: D.s.col }); K.text(g, '11 mm', X(2.54) + 10, Y(7.8), { size: 12, weight: 700, color: D.l.col });
+    const e = Math.max(pos.l, 1.27); line(g, [[X(e), y0], [X(e), y0 + hh]], C.navy, 1.5, [4, 4]);
+    const f = {}; for (const k in D) { const d = D[k], v = Math.max(pos[k], d.a[0]); f[k] = d.F(v); if (!(k === 's' && ext > 12.7)) dot(g, X(Math.max(pos[k], d.a[0])), Y(f[k]), 6, d.col); }
+    sS.set(ext > 12.7 ? 'past its stroke' : f.s.toFixed(1) + ' N', ext > 12.7 ? 'warn' : ''); sL.set(f.l.toFixed(1) + ' N');
+    msg.set(ext > 12.7 ? 'The small solenoid has only 12.7 mm of stroke. The large one reaches farther, but pulls with less than 1 N out here.' : ext > 8 ? 'Both solenoids are weak at this distance. The large one has no advantage.' : 'Close to home, the force climbs quickly and the large solenoid is stronger.');
+  }
+  box.append(K.h('div', { class: 'lnote' }, 'Open circles are the datasheet values. The curves between them are estimates.'));
+  draw();
+  return { tick(dt) { for (const k in D) { const home = D[k].a[0], t = on ? home : Math.min(ext, D[k].max); pos[k] += Math.sign(t - pos[k]) * Math.min(Math.abs(t - pos[k]), dt * .06); } draw(); } };
+};
+
+// ---------------------------------------------------------------- valve and cylinder
+A.valve = function (box, K) {
+  const C = K.C, cv = K.canvas(620, 330), msg = K.msg(), call = K.call(); let on = 0, x = 0, n = 0, s = 0, vent = 0, counted = false;
+  const AIR = '#e08a2e', force = k => Math.max(0, 170 - 17 * (k - 1));
+  const sN = K.stat('Strokes used'), sF = K.stat('Force of this stroke'), sX = K.stat('Next stroke');
+  const b = K.btn('Turn DO1 on', () => { if (!on && n >= 10) return; on = 1 - on; if (on) { n++; } else vent = 700; upd(); }, 'primary');
+  box.append(call.el, cv.el, K.row(b, K.btn('Refill the tank', () => { n = 0; on = 0; upd(); })), K.stats(sN, sF, sX), msg.el);
+  function upd() {
+    call.set(`robot.digital(1, ${on});`); b.textContent = on ? 'Turn DO1 off' : 'Turn DO1 on'; b.disabled = !on && n >= 10;
+    sN.set(`${n} of 10`); sF.set(on ? force(n) + ' N' : '6 N return', on ? 'good' : ''); sX.set(n >= 10 ? 'no force left' : force(n + 1) + ' N', n >= 10 ? 'bad' : '');
+    msg.set(n >= 10 && !on ? 'The tank is empty. Refill it to continue.' : on ? 'Coil on: port 1 connects to port 2. Air flows from the tank and pushes the rod out.' : n ? 'Coil off: port 1 is blocked and the cylinder vents through port 3. The spring pulls the rod in with 6 N.' : 'Coil off: the tank is sealed and the rod is in.', n >= 10 && !on ? 'warn' : '');
+  }
+  function draw() {
+    const g = cv.ctx; cv.clear(); const left = 1 - n / 10, P = '#1a1a1a';
+    const tube = (pts, live) => { line(g, pts, '#c7ccd2', 11); line(g, pts, live ? AIR : '#f3f5f7', 6); };
+    tube([[176, 78], [262, 78]], left > 0 || on); tube([[362, 78], [420, 78], [420, 226], [360, 226]], on); tube([[312, 110], [312, 140]], !on && vent > 0);
+    g.fillStyle = '#f3f5f7'; K.rr(g, 26, 44, 150, 68, 30); g.fill(); g.save(); K.rr(g, 26, 44, 150, 68, 30); g.clip(); g.fillStyle = 'rgba(224,138,46,.55)'; g.fillRect(26, 44 + 68 * (1 - left), 150, 68 * left); g.restore(); g.strokeStyle = P; g.lineWidth = 2; K.rr(g, 26, 44, 150, 68, 30); g.stroke();
+    K.text(g, 'Tank', 101, 78, { size: 15, weight: 700, align: 'center', color: C.text });
+    // valve body with its internal path
+    g.fillStyle = '#fff'; K.rr(g, 262, 46, 100, 64, 6); g.fill(); g.stroke(); g.fillStyle = on ? '#EAAA00' : '#444b53'; K.rr(g, 284, 12, 56, 34, 5); g.fill(); g.stroke();
+    K.text(g, 'coil', 312, 29, { size: 12, weight: 700, align: 'center', color: on ? '#1b1e23' : '#fff' });
+    if (on) line(g, [[266, 78], [358, 78]], AIR, 6); else { line(g, [[358, 78], [312, 78], [312, 106]], vent > 0 ? AIR : '#c7ccd2', 6); line(g, [[278, 66], [278, 90]], C.bad, 4); }
+    K.text(g, '1', 270, 98, { size: 14, weight: 700, color: C.navy }); K.text(g, '2', 346, 98, { size: 14, weight: 700, color: C.navy }); K.text(g, '3 vent', 324, 134, { size: 14, weight: 700, color: C.navy });
+    K.text(g, 'Valve', 374, 40, { size: 15, weight: 700, color: C.text });
+    // cylinder: the port is at the right, the rod leaves at the left
+    const cx = 170, cw = 190, cy = 196, ch = 60, st = 100, pis = cx + cw - 22 - x * st;
+    g.fillStyle = '#fff'; g.fillRect(cx, cy, cw, ch); g.fillStyle = 'rgba(224,138,46,.4)'; if (x > .01) g.fillRect(pis + 10, cy, cx + cw - pis - 10, ch);
+    const coil = [], c0 = cx + 4, c1 = pis - 2; for (let k = 0; k <= 14; k++) coil.push([c0 + (c1 - c0) * k / 14, k % 2 ? cy + 8 : cy + ch - 8]); line(g, coil, '#8a929b', 2);
+    g.fillStyle = '#aeb5bd'; g.fillRect(pis - 150, cy + ch / 2 - 6, 152, 12); g.strokeRect(pis - 150, cy + ch / 2 - 6, 152, 12); g.fillStyle = '#444b53'; g.fillRect(pis, cy + 2, 10, ch - 4);
+    g.strokeStyle = P; g.strokeRect(cx, cy, cw, ch); g.fillStyle = C.navy; g.fillRect(pis - 160, cy + 8, 12, ch - 16);
+    K.text(g, 'Cylinder, 50 mm stroke', cx + cw / 2, cy + ch + 18, { size: 15, weight: 700, align: 'center', color: C.text });
+    if (on && x < .98) { flow(g, [[176, 78], [420, 78], [420, 226], [340, 226]], s, '#fff', 24, 2.6); }
+    if (!on && vent > 0) { flow(g, [[350, 226], [420, 226], [420, 78], [312, 78], [312, 142]], s, '#fff', 24, 2.6); for (const a of [-10, 0, 10]) line(g, [[312 + a, 146], [312 + a * 1.9, 160]], AIR, 2.5); }
+    // force per stroke
+    const bx = 462, bw = 142, by = 58, bh = 190; K.text(g, 'Force on each stroke', bx, 22, { size: 13, weight: 650, color: C.text }); K.text(g, '170 N', bx, by - 14, { size: 12, color: C.text3 });
+    for (let k = 1; k <= 10; k++) { const hh = force(k) / 170 * bh, X = bx + (k - 1) * bw / 10; g.fillStyle = k === n && on ? '#EAAA00' : k <= n ? '#c7ccd2' : C.navy; g.fillRect(X, by + bh - hh, bw / 10 - 3, hh); if (k % 5 === 0 || k === 1) K.text(g, String(k), X + 5, by + bh + 13, { size: 12, align: 'center', color: C.text3 }); }
+    line(g, [[bx, by + bh], [bx + bw, by + bh]], C.text3, 1); K.text(g, 'stroke number', bx + bw / 2, by + bh + 30, { size: 12, align: 'center', color: C.text3 });
+    K.text(g, 'Schematic, not to scale', 26, 316, { size: 12, color: C.text3 });
+  }
+  upd(); draw();
+  return { tick(dt) { s += dt * .07; vent = Math.max(0, vent - dt); const v = on ? .0022 * (.35 + .65 * force(n) / 170) : .0016; x += Math.sign(on - x) * Math.min(Math.abs(on - x), dt * v); draw(); } };
+};
+})();
