@@ -56,7 +56,11 @@ for (const [a, b] of [
   ["'#11.GND', 'c', [4, 1]", "'#11.GND', 'c', [5, 8]"], ["'#11.GND', 'b', [3, 1]", "'#11.GND', 'b', [6, 8]"],
 ]) figs = swap(figs, a, b);
 need(figs.includes("'#23282e'") && figs.includes("'#2e8fd6'"), 'the tubing colors');
-const js = [R(sb, 'src/board.js'), figs, R(sb, 'src/learn.js'), lib, con, highlight, reword(trainer, W.trainer), reword(R(sb, 'src/pneumatics3d.js'), W.pneumatics), `window.ManualImages = ${JSON.stringify(images)};`, S('anims.js'), S('app.js')].map(s => '(function(){\n' + s.replace(/<\/script/gi, '<\\/script') + '\n})();').join('\n');
+// Tap-for-definition terms. The Definitions table in the style guide is the only copy.
+const guide = fs.readFileSync(path.join(__dirname, 'style/ME2110_Language_and_Style_Guide.md'), 'utf8').replace(/\r\n?/g, '\n');
+const terms = need(guide.match(/\n## Definitions\n([\s\S]*?)\n## /), 'the Definitions table')[1].split('\n').filter(l => /^\| /.test(l)).slice(1).map(l => l.split('|').slice(1, -1).map(x => x.trim()))
+  .map(([t, also, d, ch]) => { need(t && d && content.includes(`<section id="${ch}"`), 'the chapter "' + ch + '" for the term ' + t); return { t, m: [t, ...also.split(',').map(x => x.trim()).filter(Boolean)], d, ch }; });
+const js = [R(sb, 'src/board.js'), figs, R(sb, 'src/learn.js'), lib, con, highlight, reword(trainer, W.trainer), reword(R(sb, 'src/pneumatics3d.js'), W.pneumatics), `window.ManualImages = ${JSON.stringify(images)}; window.ManualTerms = ${JSON.stringify(terms)};`, S('anims.js'), S('app.js')].map(s => '(function(){\n' + s.replace(/<\/script/gi, '<\\/script') + '\n})();').join('\n');
 const rev = d => { try { return execSync('git rev-parse --short HEAD', { cwd: d }).toString().trim(); } catch (_) { return 'unknown'; } };
 const html = S('page.html').replace('<!--STAMP-->', () => `<!-- me2110-logic-sandbox ${rev(sb)}, me2110-tasks ${rev(tk)} -->`).replace('/*CSS*/', () => shared + '\n' + tcss + '\n' + S('manual.css')).replace('<!--CONTENT-->', () => content).replace('/*SCRIPTS*/', () => js);
 fs.writeFileSync(path.join(__dirname, 'index.html'), html);

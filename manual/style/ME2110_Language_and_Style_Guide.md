@@ -104,6 +104,66 @@ Add a row when a page needs a new one, with the calculation in the last column.
 
 Library functions, terminal names and Arduino IDE commands keep their exact spelling. Add a row when the instructor corrects a term, and add the pattern to `language_check.py` in the same change.
 
+## Definitions
+
+The online manual reads this table when it is built. Selecting an underlined term in the manual opens its definition. Each chapter underlines the first use of a term, except in the chapter that teaches it. Keep each definition to one or two sentences and define it without other undefined terms. The last column is the id of the chapter that teaches the term.
+
+| Term | Also underlined | Definition | Chapter |
+|---|---|---|---|
+| Microcontroller | | A single-chip computer that runs one program and connects directly to sensors and motors. The kit uses the Teensy 4.1. | start |
+| Driver board | | The circuit board that holds the Teensy and switches 12 V power to the motors, solenoids and valves. | board |
+| Input | | A component or terminal that sends information to the Teensy, such as a switch or a distance sensor. | start |
+| Output | | A component or terminal that receives power from the driver board, such as a motor, solenoid or valve. | start |
+| Sketch | | An Arduino program. Its setup() function runs once, and its loop() function repeats until power is removed. | upload |
+| Pass of loop() | every pass, each pass, one pass, same pass, single pass, next pass | One execution of loop(). The Teensy completes thousands of passes per second when no statement in the sketch blocks. | loop |
+| Serial Monitor | | The Arduino IDE window that displays text sent by the Teensy over USB. | upload |
+| GND | ground | The 0 V reference and return path for every circuit on the driver board. | safety |
+| Digital signal | digital output | A signal or output with only two states: HIGH or LOW, on or off. | board |
+| Analog signal | analog | A signal that can have any voltage in a range, here 0 to 3.3 V. | board |
+| Limit switch | | A switch that a mechanism presses when it reaches a set position. | switches |
+| COM | | The common terminal of a switch. It connects to NC while the switch is released and to NO while it is pressed. | switches |
+| NO | normally open | Normally open: a contact that is open while the switch is released and closed while it is pressed. | switches |
+| NC | normally closed | Normally closed: a contact that is closed while the switch is released and open while it is pressed. | switches |
+| Pull-up resistor | pull-up | A resistor that connects an input pin to 3.3 V, so the pin reads HIGH while its circuit is open. | switches |
+| Hard stop | mechanical stop | A rigid part that ends the travel of a mechanism and carries the load of the impact. | switches |
+| Contact bounce | switch bounce, bounce | Repeated opening and closing of metal contacts for a few milliseconds when a switch changes state. | debounce |
+| Debouncing | debounce, debounced | Filtering of contact bounce, so one press of a switch registers once. | debounce |
+| Debounce window | | The time a reading must remain constant before it is accepted. ME2110 uses 15 ms. | debounce |
+| Rising edge | | The single pass of loop() in which a reading changes from 0 to 1. | edge |
+| Falling edge | | The single pass of loop() in which a reading changes from 1 to 0. | edge |
+| Potentiometer | | A sensor that converts the angle of a shaft to a voltage. | potentiometer |
+| Wiper | | The moving contact of a potentiometer. Its voltage is proportional to the shaft angle. | potentiometer |
+| Voltage divider | | Two resistances in series between a supply and GND. The voltage between them depends on their ratio. | potentiometer |
+| Encoder | | A sensor that measures rotation by counting pulses. Two channels give the direction. | encoder |
+| Interrupt | | A signal that pauses loop() for a few microseconds, runs one function and returns. | encoder |
+| Ultrasonic sensor | | A sensor that measures distance from the travel time of a sound pulse. | ultrasonic |
+| LIDAR | | A sensor that measures distance from the travel time of an infrared light pulse. | lidar |
+| Moving average | | The average of the most recent readings. It reduces noise and adds a delay. | smooth |
+| Noise | noisy | Random variation in a reading while the measured quantity is constant. | smooth |
+| Threshold | | The value a reading is compared with to make a decision. | hysteresis |
+| Hysteresis | | The use of two thresholds, one to switch on and one to switch off, so noise does not switch an output repeatedly. | hysteresis |
+| PWM | pulse-width modulation | Pulse-width modulation: switching a supply on and off rapidly. The fraction of time it is on sets the average voltage. | motors |
+| Duty cycle | | The fraction of each PWM cycle that is on. A speed value of 128 gives a duty cycle of about 50%. | motors |
+| Deadband | | The range of low speed values at which a motor does not turn, because its torque cannot overcome friction. | motors |
+| Gear ratio | | Motor speed divided by output shaft speed. A higher ratio gives a lower output speed and a higher torque. | motors |
+| L298 | | The motor driver chip on the board. It sets the direction and average voltage of motors M1 and M2. | motors |
+| MOSFET | | A transistor used as an electronic switch. Four of them switch 12 V power for outputs DO1 to DO4. | solenoids |
+| Solenoid | | A coil of wire that pulls a steel plunger when current flows through it. | solenoids |
+| Plunger | | The steel rod that moves into the coil of a solenoid. | solenoids |
+| Energize | energized, energizes | To supply current to a coil, which creates a magnetic field. | solenoids |
+| Stroke | strokes | The travel of a cylinder rod or solenoid plunger from one end to the other. | pneumatics |
+| psi | | Pounds per square inch, a unit of pressure. 100 psi is about 7 bar. | pneumatics |
+| G thread | | A parallel pipe thread, also called BSPP. A ring under the hex makes the seal, never tape. | pneu-build |
+| NPT | | A tapered pipe thread. Tape between the threads makes the seal. | pneu-build |
+| Push-to-connect | | A fitting that grips and seals a tube when the tube is inserted fully. | pneu-build |
+| Competition mode | | A library setting that enables the outputs only while the track circuit is closed. | outputs-gate |
+| Track circuit | track input | The circuit on connector #1. The competition track closes it for the duration of the match. | outputs-gate |
+| Non-blocking | | Describes code that never waits. It compares elapsed time on each pass, so other tasks continue to run. | timing |
+| State machine | | A program structure that divides a task into named states. One state is active at a time, and a condition triggers each change. | statemachine |
+| Timeout | | A time limit that ends a state when the expected event does not occur. | timeouts |
+| Telemetry | | Data sent from a running robot to the Logic Sandbox over USB. | telemetry-live |
+| SPI | | Serial peripheral interface, a four-wire digital connection for sensors. | spi |
+
 ## Fixed names and rulings
 
 - Always "the #3 Power Switch." It is the emergency stop.

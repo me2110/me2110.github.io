@@ -130,6 +130,51 @@ function pneu(views, title) {
   return h('div', { class: 'p3wrap' }, el, pr);
 }
 
+// ------------------------------------------------------------------ definitions
+// The first use of each term in a chapter opens its definition. The terms come from the style guide.
+const TERMS = window.ManualTerms, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), WORDS = new Map();
+TERMS.forEach(t => t.m.forEach(w => WORDS.set(w.toLowerCase(), t)));
+const TERMRE = new RegExp(`(?<![\\w-])(${[...WORDS.keys()].sort((a, b) => b.length - a.length).map(esc).join('|')})(s?)(?![\\w-])`, 'gi');
+const PLAIN = 'a,b,code,pre,button,summary,h2,h3,h4,th,svg,.crumb,.eq,.sig,.tok-st,.ldemowrap,.tool,.wlwave,.p3wrap,.printonly,.todo';
+function markTerms(s, id, fn) {
+  // function pages leave out the basic terms: input, output, sketch
+  const done = new Set(TERMS.filter(t => t.ch === id || fn && /^(Input|Output|Sketch)$/.test(t.t)));
+  // a term in bold is defined on the spot
+  $$('b', s).forEach(b => { const t = WORDS.get(b.textContent.trim().toLowerCase()); if (t) done.add(t); });
+  const walk = document.createTreeWalker(s, NodeFilter.SHOW_TEXT), nodes = []; while (walk.nextNode()) if (walk.currentNode.data.trim() && !walk.currentNode.parentElement.closest(PLAIN)) nodes.push(walk.currentNode);
+  for (const n of nodes) {
+    const parts = []; let at = 0;
+    for (const m of n.data.matchAll(TERMRE)) {
+      const t = WORDS.get(m[1].toLowerCase()), caps = /^[A-Z0-9]+$/.test(t.t) && m[1].length === t.t.length;
+      if (done.has(t) || caps && m[1] !== t.t) continue;
+      done.add(t); parts.push(n.data.slice(at, m.index), h('span', { class: 'gloss', role: 'button', tabindex: '0', 'aria-expanded': 'false', 'aria-haspopup': 'dialog', 'data-term': t.t }, m[0])); at = m.index + m[0].length;
+    }
+    if (parts.length) n.replaceWith(...parts, n.data.slice(at));
+  }
+}
+let tip = null, tipFor = null;
+function closeTerm(back) { if (!tip) return; const f = tipFor, t = tip; tip = tipFor = null; t.remove(); f.setAttribute('aria-expanded', 'false'); if (back) f.focus({ preventScroll: true }); }
+function openTerm(el) {
+  const same = tipFor === el; closeTerm(same); if (same) return;
+  const t = TERMS.find(k => k.t === el.dataset.term), c = chapters.find(k => k.id === t.ch);
+  tipFor = el; el.setAttribute('aria-expanded', 'true');
+  tip = h('div', { class: 'termtip', role: 'dialog', 'aria-label': 'Definition of ' + t.t, tabindex: '-1' }, h('b', null, t.t), h('p', null, t.d), h('a', { href: '#' + t.ch }, 'Go to ' + c.title));
+  document.body.append(tip);
+  // below the word, or above it when there is no room, and always inside the page
+  const rs = el.getClientRects(), r = rs[0], w = tip.offsetWidth, ht = tip.offsetHeight, vw = document.documentElement.clientWidth, up = r.bottom + ht + 16 > innerHeight && r.top - ht - 8 > 0;
+  tip.style.left = Math.max(12, Math.min(r.left, vw - w - 12)) + scrollX + 'px'; tip.style.top = (up ? r.top - ht - 8 : rs[rs.length - 1].bottom + 8) + scrollY + 'px';
+  tip.focus({ preventScroll: true });
+  tip.addEventListener('focusout', e => { if (tip && e.relatedTarget && !tip.contains(e.relatedTarget) && e.relatedTarget !== tipFor) closeTerm(); });
+}
+document.addEventListener('click', e => { const t = e.target.closest('.gloss'); if (t) openTerm(t); else if (tip && (!tip.contains(e.target) || e.target.closest('a'))) closeTerm(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && tip) closeTerm(true);
+  else if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('gloss')) { e.preventDefault(); openTerm(e.target); }
+  // Tab past the link returns to the word, so the reading position is kept
+  else if (e.key === 'Tab' && tip && tip.contains(document.activeElement) && (e.shiftKey || document.activeElement !== tip)) { e.preventDefault(); closeTerm(true); }
+});
+addEventListener('resize', () => closeTerm());
+
 // ------------------------------------------------------------------ build one chapter
 function make(c) {
   const s = c.el.cloneNode(true), d = c.el.dataset; let fig = 0;
@@ -154,6 +199,7 @@ function make(c) {
   });
   const ft = $('#fusetable', s); if (ft) ft.append(h('tr', null, ['Fuse', 'Protected circuit', 'Rating', 'Status LED'].map(x => h('th', null, x))), ...FUSES.map(f => h('tr', null, h('td', null, h('b', null, f[0])), h('td', null, f[1]), h('td', null, f[2]), h('td', null, f[4]))));
   const pt = $('#pintable', s); if (pt) { const rows = PINS.map(p => h('tr', null, h('td', null, h('b', null, p[0])), h('td', null, p[1]), h('td', null, p[2]), h('td', null, h('code', null, p[3])))); pt.append(h('tr', null, ['Pin', 'Connector', 'Function', 'Library call'].map(x => h('th', null, x))), ...rows); $('#pinfilter', s).addEventListener('input', ev => { const q = ev.target.value.trim().toLowerCase(); rows.forEach(r => r.hidden = q && !r.textContent.toLowerCase().includes(q)); }); }
+  markTerms(s, c.id, d.fn);
   return s;
 }
 
@@ -163,7 +209,7 @@ let cur = null;
 function show(id, focus) {
   const anchor = id, c = chapters.find(k => k.id === id) || chapters.find(k => k.el.querySelector('#' + CSS.escape(id || 'x'))) || chapters[0];
   if (c !== cur) {
-    stopAll(); cur = c; const s = make(c), p = chapters[c.i - 1], n = chapters[c.i + 1];
+    stopAll(); closeTerm(); cur = c; const s = make(c), p = chapters[c.i - 1], n = chapters[c.i + 1];
     s.append(h('nav', { class: 'pn', 'aria-label': 'Previous and next chapter' }, p ? h('a', { href: '#' + p.id }, h('span', null, 'Previous'), label(p)) : h('i'), n ? h('a', { href: '#' + n.id, class: 'nx' }, h('span', null, 'Next'), label(n)) : h('i')));
     book.replaceChildren(s); document.title = c.title + ' | ME2110 Mechatronics Manual'; $$('a', nav).forEach(a => a.id === 't-' + c.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     const on = $('[aria-current]', nav); if (on) { const g = on.closest('details'); if (g) g.open = true; const r = on.getBoundingClientRect(), b = nav.getBoundingClientRect(); if (r.top < b.top || r.bottom > b.bottom) nav.scrollTop += r.top - b.top - 80; }
