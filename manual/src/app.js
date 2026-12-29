@@ -121,6 +121,15 @@ function fuseTool() {
 
 const PINS = [['D0', '#8', 'Switch input 7, or SPI1 CS1', 'readButton(7)'], ['D1', '#8', 'Switch input 6, or SPI1 MISO1', 'readButton(6)'], ['D2', '#7', 'Encoder channel A, or switch input 2', 'encoderCount(), readButton(2)'], ['D3', '#7', 'Encoder channel B, or switch input 3', 'encoderCount(), readButton(3)'], ['D4', '#6', 'MOSFET output DO4', 'digital(4, ...)'], ['D5', '#6', 'MOSFET output DO3', 'digital(3, ...)'], ['D6', '#6', 'MOSFET output DO2', 'digital(2, ...)'], ['D7', '#6', 'MOSFET output DO1', 'digital(1, ...)'], ['D13', 'Teensy', 'Onboard LED, free for student use', 'digitalWrite(13, ...)'], ['A0 (D14)', '#11', 'Switch input 8', 'readButton(8)'], ['A1 (D15)', '#11', 'Switch input 9', 'readButton(9)'], ['A2 (D16)', '#12', 'Potentiometer wiper', 'readPOT()'], ['A4 (D18)', '#13', 'LIDAR data, SDA', 'readLIDAR()'], ['A5 (D19)', '#13', 'LIDAR clock, SCL', 'readLIDAR()'], ['D22', 'Board', 'Motor 2 status LED', 'moveMotor(2, ...)'], ['D23', 'Board', 'Motor 1 status LED', 'moveMotor(1, ...)'], ['D26', '#8', 'Switch input 5, or SPI1 MOSI1', 'readButton(5)'], ['D27', '#8', 'Switch input 4, or SPI1 SCK1', 'readButton(4)'], ['D28', '#4', 'Motor 1 direction, IN2', 'moveMotor(1, ...)'], ['D29', '#4', 'Motor 2 PWM, EN2', 'moveMotor(2, ...)'], ['D30', '#4', 'Motor 2 direction, IN4', 'moveMotor(2, ...)'], ['D31', '#4', 'Motor 2 direction, IN3', 'moveMotor(2, ...)'], ['D32', '#4', 'Motor 1 direction, IN1', 'moveMotor(1, ...)'], ['D33', '#4', 'Motor 1 PWM, EN1', 'moveMotor(1, ...)'], ['D34', '#9', 'Ultrasonic TRIG', 'readUltrasonic()'], ['D35', '#9', 'Ultrasonic ECHO', 'readUltrasonic()'], ['D36', '#10', 'IR receiver, optional', 'Not used'], ['D37', '#1', 'Track input, switch input 1', 'trackCircuit(), readButton(1)']];
 
+// 3D views of the pneumatic circuit. Mounted when they scroll near the screen. On paper, the steps print as text.
+function pneu(views, title) {
+  const P3 = window.Pneumatics3D, el = h('div', { class: 'p3d', role: 'group', 'aria-label': title }); let v = null;
+  const io = new IntersectionObserver(es => { if (!v && es.some(e => e.isIntersecting)) { io.disconnect(); try { v = P3.mount(el, { views, view: views[0], step: 0 }); } catch (e) { console.error(e); el.append(h('p', null, 'The 3D view did not start. Follow the figures on this page.')); } } }, { rootMargin: '300px' });
+  io.observe(el); live.push({ box: el, api: { stop() { io.disconnect(); if (v) v.destroy(); } } });
+  const pr = h('div', { class: 'printonly' }, views.map(id => { const w = P3.views.find(k => k.id === id); return [h('h4', null, w.name), h('ol', null, w.steps.map(s => h('li', { html: `<b>${s.title}.</b> ` + md0(s.text.join(' ')) + (s.quiz ? ` <i>${s.quiz.why}</i>` : '') })))]; }).flat());
+  return h('div', { class: 'p3wrap' }, el, pr);
+}
+
 // ------------------------------------------------------------------ build one chapter
 function make(c) {
   const s = c.el.cloneNode(true), d = c.el.dataset; let fig = 0;
@@ -130,7 +139,7 @@ function make(c) {
   if (e) { if (e.sig) s.append(h('pre', { class: 'sig' }, e.sig)); s.append(h('p', { class: 'lead', html: md(e.sum) })); if (e.demo) s.append(demoOf(e.id)); s.append(...body(e)); }
   const cap = (text, node, cls) => h('figure', { class: cls || '' }, node, h('figcaption', { html: `<b>Figure ${c.num}.${++fig}</b> ${text}` }));
   // in document order, so the figure numbers follow the page
-  $$('m-fig,m-photo,m-an,m-tr,m-demo,m-body,m-board,m-live,m-fuses,m-slot,pre', s).forEach(n => {
+  $$('m-fig,m-photo,m-an,m-tr,m-demo,m-body,m-board,m-live,m-fuses,m-pneu,pre', s).forEach(n => {
     const a = k => n.getAttribute(k), t = n.localName; let r = null;
     if (t === 'm-fig') r = cap(a('c'), TF.node(a('k')), 'wire ' + a('k'));
     else if (t === 'm-photo') { const w = IMG[a('s')].w, max = a('w') ? +a('w') : Math.min(w, 560); r = cap(a('c'), h('img', { src: IMG[a('s')].src, width: w, height: IMG[a('s')].h, alt: a('c'), style: `max-width:min(100%,${max}px)` }), 'photo'); }
@@ -139,7 +148,7 @@ function make(c) {
     else if (t === 'm-demo') r = demoOf(a('id'));
     else if (t === 'm-body') { n.replaceWith(...body(ENTRY(a('id')), a('only') ? a('only').split(',') : ['how', 'steps', 'watch', 'trade', 'code', 'builder', 'see'])); return; }
     else if (t === 'm-board') r = boardTool(); else if (t === 'm-live') r = liveTool(); else if (t === 'm-fuses') r = fuseTool();
-    else if (t === 'm-slot') r = h('div', { class: 'todo', html: '<b>In progress</b> Exploded 3D views of every joint, with the correct seal for each thread and a leak check, go here.' });
+    else if (t === 'm-pneu') r = pneu(a('views').split(','), a('t'));
     else if (n.closest('.lcodewrap,.ldemowrap') || n.classList.contains('sig')) return; else r = code(n.textContent, !!a('data-run'), a('data-lang') === 'text');
     n.replaceWith(r);
   });

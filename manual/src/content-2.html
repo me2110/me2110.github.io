@@ -38,7 +38,7 @@
 <p class="lead">A pneumatic cylinder gives the largest force in the kit, for a limited number of strokes. Compressed air in the tank drives it, and an electric valve controls it.</p>
 <m-an k="valve" t="Valve and cylinder" d="Energize the valve to extend the cylinder. Each stroke uses air from the tank"></m-an>
 <h3>How the valve works</h3>
-<table><tr><th>DO output</th><th>Valve</th><th>Cylinder</th></tr><tr><td>On</td><td>Port 1 connects to port 2</td><td>Air pushes the rod out</td></tr><tr><td>Off</td><td>Port 2 vents to port 3, and port 1 is blocked</td><td>The spring pulls the rod in</td></tr></table>
+<table><tr><th>DO output</th><th>Valve</th><th>Cylinder</th></tr><tr><td>On</td><td>Port P (1) connects to port A (2)</td><td>Air pushes the rod out</td></tr><tr><td>Off</td><td>Port A (2) vents through port R (3), and port P (1) is blocked</td><td>The spring pulls the rod in</td></tr></table>
 <p>The rod stays out only while the output is on. The valve needs about 25 psi in the tank to switch.</p>
 <h3>Size the mechanism for its last stroke</h3>
 <p>The force falls from 170 N to 0 over 10 cycles, about 17 N per cycle. The stroke is always the full 50 mm, and only the force changes. A mechanism that must fire five times has to work with about 102 N, not 170 N.</p>
@@ -47,12 +47,36 @@
 <h3>Connect the circuit</h3>
 <m-fig k="pneumatic" c="Air circuit. 4 mm tube runs from the pump to the tank, and 6 mm tube runs from the tank to the valve and cylinder."></m-fig>
 <m-photo s="pneu-kit.jpg" c="Tank, cylinders, valves, T-connector and tubing."></m-photo>
-<p>The T-connector drives two cylinders from one valve. Both move together and share the air, so the tank runs down faster.</p>
-<m-slot></m-slot>
+<p>Place the T-connector after the tank to feed two valves, so each cylinder moves on its own. Place it after a valve to move two cylinders together. Both share one tank, so every stroke of either cylinder uses up the same air.</p>
+<p>Most kits leak because the joints are sealed the wrong way. See <a href="#pneu-build">Assemble a leak-free circuit</a>.</p>
 <h3>Wire the valves</h3>
 <m-fig k="valves" c="Two valves on DO1 and DO2 of #6."></m-fig>
 <h3>Charge the tank</h3>
-<ol><li>Put on safety glasses. Point the cylinders away from people and secure them.</li><li>Turn every valve output off.</li><li>Push the pump's 4 mm tube into the one-way coupler at the pressure gauge.</li><li>Pump to 100 psi (7 bar) or less. Fittings become unreliable above this pressure.</li><li>Pull the tube out of the tank before disconnecting the pump. The one-way coupler holds the air.</li><li>Watch the gauge for one minute. A falling reading means a leak.</li></ol>
+<ol><li>Put on safety glasses. Point the cylinders away from people and secure them.</li><li>Turn every valve output off.</li><li>Push the pump's 4 mm tube into the one-way coupler at the pressure gauge.</li><li>Pump to 100 psi (7 bar) or less. Fittings become unreliable above this pressure.</li><li>Pull the tube out of the tank before disconnecting the pump. The one-way coupler holds the air.</li><li>Run the <a href="#pneu-leak">hold test</a> before relying on the circuit.</li></ol>
+</section>
+
+<section id="pneu-build" data-g="Outputs" data-t="Assemble a leak-free circuit">
+<p class="lead">The circuit has 23 joints of three types, and each type seals in its own way. Tape on the wrong thread causes a leak.</p>
+<table><tr><th>Joint</th><th>Where</th><th>What seals it</th><th>Tape</th></tr><tr><td><b>Ring joint</b> (G thread)</td><td>Tank, distributor, gauge, cylinders</td><td>A ring squeezed flat under the hex</td><td><b>Never</b></td></tr><tr><td><b>NPT joint</b></td><td>Valve ports P and A</td><td>Tape between tapered threads</td><td><b>Always</b></td></tr><tr><td><b>Tube joint</b></td><td>Every push-in fitting</td><td>A rubber seal around a clean, square tube end</td><td>Never</td></tr></table>
+<m-photo s="pn-joint-map.png" w="780" c="The 23 joints in the circuit: ring joints in magenta, NPT joints in gold, tube joints in blue."></m-photo>
+<h3>Tell the threads apart</h3>
+<m-photo s="pn-thread-types.png" w="620" c="Parallel G thread (left) and tapered NPT thread (right). The NPT thread narrows toward the tip."></m-photo>
+<h3>Why tape makes a G thread leak</h3>
+<p>A parallel thread does not seal. The ring under the hex does, and only when it is squeezed flat against the port face. Tape bunches under the hex and holds the ring off the face, so air leaves through the gap.</p>
+<m-photo w="560" s="pn-ring-joint.png" c="Correct ring joint, without tape. The ring is flat against the port face."></m-photo>
+<m-photo w="560" s="pn-ring-joint-taped.png" c="Taped G thread. Air leaves under the hex."></m-photo>
+<m-photo s="pn-npt-joint.png" w="560" c="Correct NPT joint. Tape fills the gap between the threads, which is drawn oversize. The space under the hex is normal."></m-photo>
+<h3>Assemble each joint</h3>
+<p>Choose a part of the circuit, then step through it. Drag to rotate the view.</p>
+<m-pneu views="exploded,gauge,outlet,cylinder,valve,tube,circuit" t="Assembly in 3D"></m-pneu>
+<div class="printonly"><m-photo s="pn-exploded.png" w="780" c="Exploded view of the circuit. Magenta marks every sealing part."></m-photo></div>
+<h3>Condition check</h3>
+<p>Used parts often carry old tape, cut rings and crushed tube ends. Inspect these six joints and decide what each one needs.</p>
+<m-pneu views="check" t="Six parts to inspect"></m-pneu>
+<h3 id="pneu-leak">Leak check</h3>
+<div class="warn"><b>Wear safety glasses.</b> Secure the cylinders with the rods pointing away from people. Never tighten or open a joint under pressure.</div>
+<m-pneu views="leak" t="Find and repair a leak"></m-pneu>
+<div class="todo"><b>To confirm</b> The hold test limits (2 minutes to settle, then 10 minutes with less than 5 psi lost) and the tightening turns are estimates that need a bench check. The number of brass adapters on the tank and the seal on the gauge stem also need checking against a kit.</div>
 </section>
 
 <section id="outputs-gate" data-g="Outputs" data-t="Competition mode">
