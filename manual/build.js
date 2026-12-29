@@ -37,14 +37,15 @@ const images = {}; for (const f of fs.readdirSync(path.join(__dirname, 'src/img'
   images[f] = { w, h: hh, src: `data:image/${f.endsWith('.png') ? 'png' : 'jpeg'};base64,` + b.toString('base64') }; }
 const content = S('content-1.html') + S('content-2.html'), used = new Set([...content.matchAll(/ s="([^"]+)"/g)].map(m => m[1]));
 for (const f in images) if (!used.has(f)) delete images[f]; for (const f of used) need(images[f], 'image ' + f);
-// ME2110 uses a 15 ms debounce window. Two examples in the sandbox still say 10.
+// ME2110 uses a 15 ms debounce window. Some examples in the sandbox still say 10.
 const swap = (s, a, b) => { need(s.includes(a), a); return s.split(a).join(b); };
-const lib = swap(swap(R(sb, 'src/learn_lib.js'), 'robot.debounceInputs(10); ', 'robot.debounceInputs(15); '), 'must hold steady 10 ms to count', 'must hold steady 15 ms to count');
-const con = swap(swap(R(sb, 'src/learn_concepts.js'), "label: 'Debounce 10 ms'", "label: 'Debounce 15 ms'"), 'db = K.debouncer(10), N = 1500', 'db = K.debouncer(15), N = 1500');
+const d15 = f => swap(R(sb, f), 'debounceInputs(10)', 'debounceInputs(15)');
+const lib = swap(d15('src/learn_lib.js'), 'must hold steady 10 ms to count', 'must hold steady 15 ms to count');
+const con = swap(swap(d15('src/learn_concepts.js'), "label: 'Debounce 10 ms'", "label: 'Debounce 15 ms'"), 'db = K.debouncer(10), N = 1500', 'db = K.debouncer(15), N = 1500');
 // Tubing colors in every pneumatic figure: 6 mm blue, 4 mm black. me2110-tasks PR 21 makes the same change at the source. Drop this once it is merged.
 const figs = R(tk, 'src/trainer_figs.js').replace(/'#7dbb52'/g, "'#23282e'").replace(/'#e08a2e'/g, "'#2e8fd6'");
 need(figs.includes("'#23282e'") && figs.includes("'#2e8fd6'"), 'the tubing colors');
-const js = [R(sb, 'src/board.js'), figs, R(sb, 'src/learn.js'), lib, con, highlight, trainer, S('pneumatics3d.js'), `window.ManualImages = ${JSON.stringify(images)};`, S('anims.js'), S('app.js')].map(s => '(function(){\n' + s.replace(/<\/script/gi, '<\\/script') + '\n})();').join('\n');
+const js = [R(sb, 'src/board.js'), figs, R(sb, 'src/learn.js'), lib, con, highlight, trainer, R(sb, 'src/pneumatics3d.js'), `window.ManualImages = ${JSON.stringify(images)};`, S('anims.js'), S('app.js')].map(s => '(function(){\n' + s.replace(/<\/script/gi, '<\\/script') + '\n})();').join('\n');
 const rev = d => { try { return execSync('git rev-parse --short HEAD', { cwd: d }).toString().trim(); } catch (_) { return 'unknown'; } };
 const html = S('page.html').replace('<!--STAMP-->', () => `<!-- me2110-logic-sandbox ${rev(sb)}, me2110-tasks ${rev(tk)} -->`).replace('/*CSS*/', () => shared + '\n' + tcss + '\n' + S('manual.css')).replace('<!--CONTENT-->', () => content).replace('/*SCRIPTS*/', () => js);
 fs.writeFileSync(path.join(__dirname, 'index.html'), html);
