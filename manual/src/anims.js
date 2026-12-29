@@ -15,25 +15,25 @@ function flow(g, pts, s, color, gap = 26, r = 3) {
 // ---------------------------------------------------------------- inputs and outputs, joined by a rule in the program
 A.io = function (box, K) {
   const C = K.C, cv = K.canvas(620, 300), msg = K.msg(), P = '#1a1a1a'; let sw = 0, hand = 0, rule = 'm', demo = true, t = 0, s = 0, ang = 0, pull = 0;
-  const hT = K.toggle({ label: 'Hand in front of the sensor', on: v => { demo = false; sw = 0; hand = v ? 1 : 0; say(); draw(); } });
-  const seg = K.seg({ label: 'Rule in the program', options: [['m', 'Switch runs the motor'], ['s', 'Hand fires the solenoid'], ['n', 'No rule']], value: rule, on: v => { demo = false; rule = v; sw = 0; say(); draw(); } });
-  box.append(cv.el, K.row(K.hold('Hold the switch', () => { demo = false; sw = 1; say(); draw(); }, () => { demo = false; sw = 0; say(); draw(); }), hT.el), K.row(seg.el), msg.el);
+  const hT = K.toggle({ label: 'Object within 10 cm', on: v => { demo = false; sw = 0; hand = v ? 1 : 0; say(); draw(); } });
+  const seg = K.seg({ label: 'Rule in the program', options: [['m', 'Switch runs the motor'], ['s', 'Object energizes the solenoid'], ['n', 'No rule']], value: rule, on: v => { demo = false; rule = v; sw = 0; say(); draw(); } });
+  box.append(cv.el, K.row(K.hold('Hold to press the switch', () => { demo = false; sw = 1; say(); draw(); }, () => { demo = false; sw = 0; say(); draw(); }), hT.el), K.row(seg.el), msg.el);
   const mot = () => rule === 'm' && sw, sol = () => rule === 's' && hand ? 1 : 0;
   function say() {
-    msg.set(mot() ? 'The switch is an input: it tells the Teensy that it is pressed. The rule says run the motor, so the output turns on.' : sol() ? 'The distance sensor is an input: it reports something close. The rule says fire the solenoid, so the output turns on.' : sw || hand ? 'The input reports a change, but no rule in the program uses it. Every output stays off.' : 'No input is active, so every output is off.');
+    msg.set(mot() ? 'The switch is an input. It sends a pressed signal to the Teensy, the program applies the rule, and the motor output turns on.' : sol() ? 'The distance sensor is an input. It reports an object within 10 cm, the program applies the rule, and the solenoid output turns on.' : sw || hand ? 'The input changed, but no rule in the program uses it. Every output remains off.' : 'No input meets the condition in the rule, so every output is off.');
   }
   function draw() {
     const g = cv.ctx; cv.clear(); const Y = [106, 222];
     const wire = (pts, live, col) => { line(g, pts, live ? col : '#c7ccd2', live ? 5 : 3); if (live) flow(g, pts, s, '#fff', 20, 1.8); };
     g.fillStyle = '#eef4fb'; K.rr(g, 4, 4, 184, 292, 12); g.fill(); g.fillStyle = '#fdf6e3'; K.rr(g, 432, 4, 184, 292, 12); g.fill();
-    K.text(g, 'Inputs', 96, 24, { size: 18, weight: 700, align: 'center', color: C.navy }); K.text(g, 'information in', 96, 45, { size: 15, align: 'center', color: C.text });
-    K.text(g, 'Outputs', 524, 24, { size: 18, weight: 700, align: 'center', color: C.navy }); K.text(g, 'motion out', 524, 45, { size: 15, align: 'center', color: C.text });
+    K.text(g, 'Inputs', 96, 24, { size: 18, weight: 700, align: 'center', color: C.navy }); K.text(g, 'signals in', 96, 45, { size: 15, align: 'center', color: C.text });
+    K.text(g, 'Outputs', 524, 24, { size: 18, weight: 700, align: 'center', color: C.navy }); K.text(g, 'power out', 524, 45, { size: 15, align: 'center', color: C.text });
     wire([[150, Y[0]], [236, Y[0]]], sw, C.blue); wire([[150, Y[1]], [236, Y[1]]], hand, C.blue); wire([[384, Y[0]], [468, Y[0]]], mot(), C.bad); wire([[384, Y[1]], [468, Y[1]]], sol(), C.bad);
     // the driver board with the Teensy and its rule
     g.fillStyle = '#0f2d4d'; K.rr(g, 236, 64, 148, 204, 12); g.fill(); K.text(g, 'Driver board', 310, 84, { size: 15, weight: 650, align: 'center', color: '#fff' });
     g.fillStyle = '#0f7a43'; K.rr(g, 250, 102, 120, 148, 8); g.fill(); K.text(g, 'Teensy', 310, 120, { size: 16, weight: 700, align: 'center', color: '#fff' });
     const act = mot() || sol(); g.fillStyle = act ? '#fdf3d3' : '#fff'; K.rr(g, 258, 136, 104, 104, 6); g.fill(); if (act) { g.strokeStyle = '#EAAA00'; g.lineWidth = 3; g.stroke(); }
-    const L = rule === 'm' ? ['if pressed,', 'run the', 'motor'] : rule === 's' ? ['if close,', 'fire the', 'solenoid'] : ['no rule']; K.text(g, 'Program', 310, 152, { size: 15, weight: 700, align: 'center', color: C.navy }); L.forEach((x, i) => K.text(g, x, 310, 177 + i * 21, { size: 15, align: 'center', color: C.text }));
+    const L = rule === 'm' ? ['if pressed,', 'run the', 'motor'] : rule === 's' ? ['if < 10 cm,', 'energize', 'solenoid'] : ['no rule']; K.text(g, 'Program', 310, 152, { size: 15, weight: 700, align: 'center', color: C.navy }); L.forEach((x, i) => K.text(g, x, 310, 177 + i * 21, { size: 15, align: 'center', color: C.text }));
     // switch: lever arm over a button
     g.strokeStyle = P; g.lineWidth = 2; g.fillStyle = '#3a4149'; K.rr(g, 66, Y[0] - 8, 70, 30, 4); g.fill(); g.stroke(); g.fillStyle = C.bad; g.fillRect(100, Y[0] - (sw ? 11 : 16), 9, sw ? 4 : 9); line(g, [[68, Y[0] - 10], [132, Y[0] - (sw ? 13 : 28)]], P, 3); line(g, [[136, Y[0]], [150, Y[0]]], P, 3);
     K.text(g, 'Switch', 96, Y[0] + 40, { size: 16, weight: 650, align: 'center', color: C.text });
@@ -56,8 +56,8 @@ A.io = function (box, K) {
 // ---------------------------------------------------------------- three wiring mistakes, each beside its correct wiring
 A.shorts = function (box, K) {
   const C = K.C, cv = K.canvas(620, 300), msg = K.msg(), P = '#1a1a1a', RED = '#d0281c', OK = '#0f7a43', G = '#27ae60'; let sc = 'short', wrong = true, t = 0, s = 0;
-  const seg = K.seg({ label: 'Mistake', options: [['short', '3.3 V to GND'], ['high', '12 V on a signal'], ['swap', 'Swapped 3.3 V and GND']], value: sc, on: v => { sc = v; t = 0; draw(); } });
-  const seg2 = K.seg({ label: 'Wiring', options: [[1, 'Wrong'], [0, 'Correct']], value: 1, on: v => { wrong = !!v; t = 0; draw(); } });
+  const seg = K.seg({ label: 'Wiring fault', options: [['short', '3.3 V to GND'], ['high', '12 V on a signal'], ['swap', 'Reversed 3.3 V and GND']], value: sc, on: v => { sc = v; t = 0; draw(); } });
+  const seg2 = K.seg({ label: 'Wiring', options: [[1, 'Incorrect'], [0, 'Correct']], value: 1, on: v => { wrong = !!v; t = 0; draw(); } });
   box.append(K.row(seg.el), cv.el, K.row(seg2.el), msg.el);
   const Y = [70, 122, 174, 226];
   const S = {
@@ -78,7 +78,7 @@ A.shorts = function (box, K) {
     g.fillStyle = '#e8edf3'; K.rr(g, 12, sy - 15, 92, 30, 5); g.fill(); T(58, sy, k.sup[0], { size: 13.5 });
     g.fillStyle = shorted ? '#ffd9d5' : '#fff'; K.rr(g, 130, sy - 11, 46, 22, 4); g.fill(); g.strokeStyle = shorted ? RED : '#fff'; g.lineWidth = 2; g.stroke();
     if (shorted) { line(g, [[134, sy], [147, sy - 3]], P, 2.4); line(g, [[159, sy + 3], [172, sy]], P, 2.4); } else line(g, [[134, sy], [172, sy]], P, 2.4);
-    T(153, sy + 24, shorted ? 'fuse blown' : 'fuse', { size: 14, color: shorted ? '#ffb3ab' : '#fff' });
+    T(153, sy + 24, shorted ? 'fuse open' : 'fuse', { size: 14, color: shorted ? '#ffb3ab' : '#fff' });
     const ty = sc === 'swap' ? 148 : Y[2], dead = sc === 'high' && fail; for (const i of sc === 'swap' ? [1, 2] : [2]) line(g, [[118, Y[i]], [206, Y[i]]], dead ? RED : G, dead ? 7 : 4);
     g.fillStyle = dead ? '#5a5f66' : OK; K.rr(g, 24, ty - 25, 96, 50, 6); g.fill(); T(72, ty - (dead ? 9 : 0), 'Teensy', { color: '#fff', size: 16 }); if (dead) T(72, ty + 11, 'destroyed', { color: '#ffb3ab', size: 14 });
     g.fillStyle = '#2e8f57'; K.rr(g, 198, 48, 34, 200, 4); g.fill(); k.terms.forEach(([n, c], i) => { g.fillStyle = '#d8ddd9'; g.fillRect(205, Y[i] - 10, 20, 20); line(g, [[210, Y[i]], [220, Y[i]]], '#59615c', 2.4); });
@@ -90,7 +90,7 @@ A.shorts = function (box, K) {
       k.terms.forEach(([n], i) => K.text(g, n, 458, Y[i], { size: 13, weight: 700, mono: true, color: '#fff' }));
       T(508, 268, hot ? 'Sensor overheats' : 'Distance sensor', { size: 16, color: hot ? RED : C.text });
       if (hot) for (const x of [462, 490, 518]) { const r = (s * .5) % 8; line(g, [[x, 42 - r], [x + 5, 34 - r], [x - 3, 26 - r], [x + 3, 18 - r]], RED, 2.6); }
-      say(wrong ? 'Wrong: 3.3 V reaches the GND pin of the sensor, and GND reaches its 3.3 V pin. Current flows backward through the sensor, which overheats and fails.' : 'Correct: each wire joins two terminals with the same name. Read both labels before tightening.');
+      say(wrong ? 'Incorrect: 3.3 V and GND are reversed at the sensor. Reverse current flows through the sensor, which overheats and fails.' : 'Correct: each wire connects two terminals with the same name. Verify both labels before tightening.');
     } else {
       const [a, b] = k.w[wrong ? 0 : 1], ta = 118, tb = 178, live = on && (wrong ? !shorted : true), hot = on && wrong && !shorted;
       const pa = [[232, Y[a]], [300, Y[a]], [380, ta], [440, ta]], pb = [[440, tb], [380, tb], [300, Y[b]], [232, Y[b]]];
@@ -101,11 +101,11 @@ A.shorts = function (box, K) {
       g.fillStyle = '#eef0f3'; K.rr(g, 440, 96, 110, 104, 8); g.fill(); g.strokeStyle = P; g.lineWidth = 2; g.stroke();
       const cc = hot ? RED : P; line(g, [[440, 118], [492, 118], [492, 128]], cc, 4); line(g, [[440, 178], [492, 178], [492, 168]], cc, 4); dot(g, 492, 128, 4.5, cc); dot(g, 492, 168, 4.5, cc); line(g, [[492, 168], on ? [492, 128] : [522, 134]], cc, 5);
       T(495, 220, on ? 'Switch pressed' : 'Switch open', { size: 16 });
-      if (sc === 'short') say(wrong ? (shorted ? 'The fuse blew. Every part on this 3.3 V supply is now off until the fuse is replaced.' : on ? 'Pressed: 3.3 V joins GND with nothing to limit the current. This is a short circuit.' : 'Wrong: the switch sits between 3.3 V and GND. Nothing happens until it is pressed.') : 'Correct: the switch sits between a signal terminal and GND. Pressing it only pulls the signal to 0 V, so almost no current flows.');
-      else say(wrong ? (dead ? 'The Teensy is destroyed. Its signal terminals accept 3.3 V at most, and no fuse protects them.' : on ? 'Pressed: 12 V enters a signal terminal.' : 'Wrong: one side of the switch connects to 12 V and the other to a signal terminal.') : 'Correct: the switch connects only a signal terminal and GND. The 12 V terminal stays empty.');
+      if (sc === 'short') say(wrong ? (shorted ? 'The fuse opened. Every sensor on this 3.3 V supply is unpowered until the fuse is replaced.' : on ? 'Pressed: the switch connects 3.3 V directly to GND. No component limits the current, which is a short circuit.' : 'Incorrect: the switch is connected between 3.3 V and GND. The fault has no effect until the switch is pressed.') : 'Correct: the switch is connected between a signal terminal and GND. Pressing it changes the signal to 0 V, and the pull-up resistor limits the current.');
+      else say(wrong ? (dead ? 'The Teensy is destroyed. Its signal terminals accept 3.3 V at most and have no fuse.' : on ? 'Pressed: the switch applies 12 V to a signal terminal.' : 'Incorrect: the switch is connected between 12 V and a signal terminal.') : 'Correct: the switch is connected between a signal terminal and GND. The 12 V terminal is unused.');
     }
     k.terms.forEach((_, i) => lab(i));
-    g.fillStyle = wrong ? RED : OK; K.rr(g, 536, 4, 80, 26, 13); g.fill(); T(576, 17, wrong ? 'Wrong' : 'Correct', { color: '#fff', size: 15, weight: 700 });
+    g.fillStyle = wrong ? RED : OK; K.rr(g, 526, 4, 90, 26, 13); g.fill(); T(571, 17, wrong ? 'Incorrect' : 'Correct', { color: '#fff', size: 15, weight: 700 });
   }
   t = 1200; draw();
   return { tick(dt) { t += dt; s += dt * .06; draw(); } };
@@ -119,7 +119,7 @@ A.robot = function (box, K) {
   const sP = K.stat('Passes of loop()', '0'), sR = K.stat('Last reading', 'none'), sM = K.stat('Motor', 'off');
   const play = K.btn('Hold', () => { auto = !auto; play.textContent = auto ? 'Hold' : 'Run'; });
   const next = K.btn('Next step', () => { auto = false; play.textContent = 'Run'; run = true; if (performance.now() - seen > 250) { while (run) adv(16); draw(); } }, 'primary');
-  box.append(cv.el, K.row(next, play, K.seg({ label: 'Each pass is', options: [[1, 'slow'], [0, 'fast']], value: 1, on: v => { slow = !!v; t = 0; stop = null; say(); draw(); } }).el, K.btn('Move the wall away', () => { away = true; draw(); })), K.stats(sP, sR, sM), msg.el);
+  box.append(cv.el, K.row(next, play, K.seg({ label: 'Loop speed', options: [[1, 'slow'], [0, 'fast']], value: 1, on: v => { slow = !!v; t = 0; stop = null; say(); draw(); } }).el, K.btn('Increase the distance', () => { away = true; draw(); })), K.stats(sP, sR, sM), msg.el);
   // the path the marker takes into each step
   const into = () => st === 0 ? [[50, 88], [50, 88]] : st === 1 ? (pass <= 1 ? [[92, 88], [132, 88]] : mot ? [[612, 46], [618, 46], [618, 190], [196, 190], [196, 116]] : [[545, 156], [545, 190], [196, 190], [196, 116]]) : st === 2 ? [[260, 88], [286, 88]] : yes ? [[418, 88], [448, 88], [448, 132], [478, 132]] : [[418, 88], [448, 88], [448, 46], [478, 46]];
   const MOVE = .4;
@@ -130,8 +130,8 @@ A.robot = function (box, K) {
     say();
   }
   function say() {
-    if (!slow) return msg.set(stop !== null ? `The robot stopped at ${Math.round(stop)} cm. Fast passes leave almost no time to roll past the limit.` : 'The three steps now repeat too fast to follow, and a real robot is far faster: thousands of passes per second.');
-    msg.set(st === 0 ? 'Power on: setup() runs once and prepares the robot.' : st === 1 ? `Read: the distance sensor reports ${r} cm.` : st === 2 ? (yes ? `Decide: ${r} cm is under ${LIM} cm, so the answer is yes.` : `Decide: ${r} cm is not under ${LIM} cm, so the answer is no.`) : mot ? 'Act: run the motor. Then loop() starts again from the top.' : stop !== null ? `Act: stop the motor. The robot stopped at ${Math.round(stop)} cm, not ${LIM}, because it kept moving between readings.` : 'Act: keep the motor off, then check again.');
+    if (!slow) return msg.set(stop !== null ? `The robot stopped at ${Math.round(stop)} cm. With a short pass time, the overshoot is less than 1 cm.` : 'The three steps now repeat about 5 times per second. The Teensy completes thousands of passes per second.');
+    msg.set(st === 0 ? 'Power-up: setup() runs once and configures the robot.' : st === 1 ? `Read: the distance sensor reports ${r} cm.` : st === 2 ? (yes ? `Decide: ${r} cm is under ${LIM} cm, so the condition is true.` : `Decide: ${r} cm is not under ${LIM} cm, so the condition is false.`) : mot ? 'Act: command the motor on. The next pass of loop() then begins.' : stop !== null ? `Act: stop the motor. The robot stopped at ${Math.round(stop)} cm, not ${LIM}, because it continued to move between readings.` : 'Act: command the motor off. The next pass of loop() then begins.');
   }
   function adv(dt) {
     const a = t / T(); t += dt; const b = t / T();
@@ -156,7 +156,7 @@ A.robot = function (box, K) {
     node(478, 20, 134, 52, here(3) && !yes, dec && yes); two(545, 46, '3. Act', 'motor on', dec && yes);
     node(478, 106, 134, 52, here(3) && yes, !(dec && yes)); two(545, 132, '3. Act', 'motor off', !(dec && yes));
     K.text(g, 'no', 460, 34, { size: 18, weight: 700, align: 'center', color: C.text }); K.text(g, 'yes', 460, 148, { size: 18, weight: 700, align: 'center', color: C.text });
-    g.fillStyle = C.fill || '#f4f6f8'; g.fillRect(276, 179, 188, 22); K.text(g, 'loop() repeats forever', 370, 190, { size: 16, weight: 650, align: 'center', color: C.navy });
+    g.fillStyle = C.fill || '#f4f6f8'; g.fillRect(246, 179, 248, 22); K.text(g, 'loop() repeats until power off', 370, 190, { size: 16, weight: 650, align: 'center', color: C.navy });
     if (!slow) flow(g, [[260, 88], [286, 88]], pass * 9, '#EAAA00', 13, 4);
     if (slow && a < MOVE && st) { const p = into(), L = p.slice(1).map((q, i) => Math.hypot(q[0] - p[i][0], q[1] - p[i][1])); let u = a / MOVE * L.reduce((x, y) => x + y, 0), i = 0; while (i < L.length - 1 && u > L[i]) u -= L[i++]; const f = Math.min(1, u / (L[i] || 1)); dot(g, p[i][0] + (p[i + 1][0] - p[i][0]) * f, p[i][1] + (p[i + 1][1] - p[i][1]) * f, 7, '#EAAA00', P); }
     // the robot, the wall and the distance between them
@@ -185,7 +185,7 @@ A.pwm = function (box, K) {
     call.set(`robot.moveMotor(1, 1, ${spd});`);
     sD.set(Math.round(spd / 2.55) + '%'); sV.set((spd / 255 * 12).toFixed(1) + ' V');
     sM.set(spd === 0 ? 'stopped' : turning() ? 'turning' : 'stalled', spd && !turning() ? 'bad' : turning() ? 'good' : '');
-    msg.set(spd === 0 ? 'No pulses: the motor coasts to a stop.' : !turning() ? 'Deadband: the average torque is too small to overcome friction, so the motor hums and does not turn.' : spd === 255 ? 'The output stays on for the whole cycle: full power and full torque.' : `Each pulse still reaches 12 V. It is on for ${Math.round(spd / 2.55)}% of the cycle, and the motor responds to the average.`, spd && !turning() ? 'warn' : '');
+    msg.set(spd === 0 ? 'No pulses: the average voltage is 0 V and the motor coasts to a stop.' : !turning() ? 'Deadband: the average torque is too small to overcome friction, so the motor hums and does not turn.' : spd === 255 ? 'The output is on for the full cycle, which gives maximum speed and torque.' : `Each pulse still reaches 12 V. It is on for ${Math.round(spd / 2.55)}% of the cycle, and the motor responds to the average.`, spd && !turning() ? 'warn' : '');
     draw();
   }
   function draw() {
@@ -203,7 +203,7 @@ A.pwm = function (box, K) {
     g.restore();
     line(g, [[x0, Y(12 * d)], [x0 + w, Y(12 * d)]], C.bad, 2, [7, 5]);
     K.text(g, `average ${(12 * d).toFixed(1)} V`, x0 + w - 4, Y(12 * d) + (d > .85 ? 13 : -11), { align: 'right', size: 12.5, weight: 700, color: C.bad });
-    K.text(g, 'Shaded: output on. Shown about 10,000 times slower than real.', x0, 246, { size: 12, color: C.text3 });
+    K.text(g, 'Shaded: output on. Time scale is about 10,000 times slower than actual.', x0, 246, { size: 12, color: C.text3 });
     const on = turning() && spd > 0, hum = spd > 0 && !on ? Math.sin(slow * .09) * .025 : 0;
     K.wheel(g, 542, 112, 52, ang + hum, on ? C.navy : spd ? C.bad : C.text3);
     K.text(g, on ? 'turning' : spd ? 'stalled' : 'stopped', 542, 186, { align: 'center', size: 13, weight: 650, color: on ? C.navy : spd ? C.bad : C.text3 });
@@ -246,7 +246,7 @@ A.contact = function (box, K) {
     if (closed) flow(g, [[526, yy], [470, yy], [tx, yy], [tx, ty], [hx, hy], [hx, 238], [470, 238]], s, '#EAAA00', 30, 3.6);
     K.text(g, 'pressed', 40, 20, { size: 13, weight: 650, color: down ? C.navy : 'rgba(0,0,0,0)' });
     sP.set(closed ? '0 V' : '3.3 V'); sR.set(closed ? '1' : '0', closed ? 'good' : '');
-    msg.set(cut ? 'The wire is cut, so no current can flow. The pull-up holds the pin at 3.3 V and the input reads 0, pressed or not. On NC this looks like a pressed switch and stops the robot.' : closed ? 'Closed circuit: current flows from the pull-up through the contacts to GND and pulls the pin to 0 V.' : 'Open circuit: nothing pulls the pin down, so the pull-up holds it at 3.3 V.', cut && !nc ? 'warn' : '');
+    msg.set(cut ? 'The wire is cut, so no current flows. The pull-up holds the pin at 3.3 V and the input reads 0 in either switch position. With NC wiring, 0 is the same reading as a pressed switch, so the robot stops.' : closed ? 'Closed circuit: current flows from the pull-up through the contacts to GND and pulls the pin to 0 V.' : 'Open circuit: the pin has no connection to GND, so the pull-up holds it at 3.3 V.', cut && !nc ? 'warn' : '');
   }
   draw(); return { tick(dt) { p += Math.sign(press - p) * Math.min(Math.abs(press - p), dt / 140); s += dt * .05; draw(); } };
 };
@@ -255,7 +255,7 @@ A.contact = function (box, K) {
 A.edges = function (box, K) {
   const C = K.C, cv = K.canvas(620, 250), msg = K.msg(), call = K.call(), N = 14;
   const now = [0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0]; let i = 0, acc = 0, mode = 'rise', auto = true;
-  const sT = K.stat('Times the action ran', '0'), sL = K.stat('With a level test', '0');
+  const sT = K.stat('Actions with edge detection', '0'), sL = K.stat('Actions with level detection', '0');
   const play = K.btn('Run', () => { auto = !auto; lab(); });
   const lab = () => { play.textContent = auto ? 'Hold' : 'Run'; };
   const seg = K.seg({ label: 'Detect', options: [['rise', 'Rising edge'], ['fall', 'Falling edge']], value: mode, on: v => { mode = v; draw(); } });
@@ -281,7 +281,7 @@ A.edges = function (box, K) {
     K.text(g, 'Each column is one pass of loop(). A real loop makes thousands of passes per press.', x0, 238, { size: 12, color: C.text3 });
     sT.set(String(n), 'good'); sL.set(String(lv), lv > n ? 'bad' : '');
     const a = now[i], b = prev(i);
-    msg.set(a === b ? `now = ${a} and last = ${b}. Nothing changed, so there is no edge${a && mode === 'rise' ? ', even though the switch is still held' : ''}.` : a ? `now = 1 and last = 0. The switch closed on this pass: a rising edge.` : `now = 0 and last = 1. The switch opened on this pass: a falling edge.`, isE(i) ? 'good' : '');
+    msg.set(a === b ? `now = ${a} and last = ${b}. The reading did not change, so this pass is not an edge${a && mode === 'rise' ? ', although the switch is still held' : ''}.` : a ? `now = 1 and last = 0. The switch closed on this pass: a rising edge.` : `now = 0 and last = 1. The switch opened on this pass: a falling edge.`, isE(i) ? 'good' : '');
   }
   if (reduce) auto = false; lab(); draw();
   return { tick(dt) { if (!auto) return; acc += dt; if (acc > (isE(i) ? 1900 : 800)) step(); } };
@@ -293,7 +293,7 @@ A.solenoid = function (box, K) {
   const D = { s: { n: '¼ in plunger', max: 12.7, a: [1.27, 5.5], b: [12.7, .83], col: C.blue }, l: { n: '11 mm plunger', max: 25.4, a: [2.54, 7.8], b: [25.4, .28], col: '#c9791b' } };
   for (const k in D) { const d = D[k]; d.m = Math.log(d.a[1] / d.b[1]) / Math.log(d.a[0] / d.b[0]); d.F = x => d.b[1] * Math.pow(x / d.b[0], d.m); }
   const sS = K.stat('¼ in plunger'), sL = K.stat('11 mm plunger');
-  const sl = K.slider({ label: 'Plunger pulled out', min: 1.5, max: 25.4, step: .1, value: ext, wide: true, fmt: v => v.toFixed(1) + ' mm', on: v => { ext = v; on = 0; pos.s = Math.min(v, 12.7); pos.l = v; draw(); } });
+  const sl = K.slider({ label: 'Plunger extension', min: 1.5, max: 25.4, step: .1, value: ext, wide: true, fmt: v => v.toFixed(1) + ' mm', on: v => { ext = v; on = 0; pos.s = Math.min(v, 12.7); pos.l = v; draw(); } });
   box.append(cv.el, K.row(sl.el, K.hold('Hold to energize', () => { on = 1; }, () => { on = 0; })), K.stats(sS, sL), msg.el);
   function body(g, y, k) {
     const d = D[k], r = k === 's' ? 17 : 23, sc = 4.4, x = 26 + 25.4 * sc; const e = pos[k];
@@ -306,13 +306,13 @@ A.solenoid = function (box, K) {
     body(g, 80, 's'); body(g, 190, 'l'); K.text(g, on ? 'Coil on' : 'Coil off', 26, 250, { size: 13, weight: 650, color: on ? C.warn : C.text3 });
     for (const f of [0, 3, 6, 9]) { line(g, [[x0, Y(f)], [x0 + w, Y(f)]], C.line, 1); K.text(g, f + ' N', x0 - 7, Y(f), { size: 12, align: 'right', color: C.text3 }); }
     for (const v of [0, 5, 10, 15, 20, 25]) K.text(g, String(v), X(v), y0 + hh + 14, { size: 12, align: 'center', color: C.text3 });
-    K.text(g, 'plunger pulled out (mm)', x0 + w / 2, y0 + hh + 33, { size: 12.5, align: 'center' }); K.text(g, 'pull force', x0, 12, { size: 12.5 });
+    K.text(g, 'plunger extension (mm)', x0 + w / 2, y0 + hh + 33, { size: 12.5, align: 'center' }); K.text(g, 'pull force', x0, 12, { size: 12.5 });
     for (const k in D) { const d = D[k], pts = []; for (let v = d.a[0]; v <= d.max + .01; v += .2) pts.push([X(v), Y(d.F(v))]); line(g, pts, d.col, 2.6); for (const q of [d.a, d.b]) dot(g, X(q[0]), Y(q[1]), 4, '#fff', d.col); }
     K.text(g, '¼ in', X(1.27) - 2, Y(5.5) - 12, { align: 'center', size: 12, weight: 700, color: D.s.col }); K.text(g, '11 mm', X(2.54) + 10, Y(7.8), { size: 12, weight: 700, color: D.l.col });
     const e = Math.max(pos.l, 1.27); line(g, [[X(e), y0], [X(e), y0 + hh]], C.navy, 1.5, [4, 4]);
     const f = {}; for (const k in D) { const d = D[k], v = Math.max(pos[k], d.a[0]); f[k] = d.F(v); if (!(k === 's' && ext > 12.7)) dot(g, X(Math.max(pos[k], d.a[0])), Y(f[k]), 6, d.col); }
-    sS.set(ext > 12.7 ? 'past its stroke' : f.s.toFixed(1) + ' N', ext > 12.7 ? 'warn' : ''); sL.set(f.l.toFixed(1) + ' N');
-    msg.set(ext > 12.7 ? 'The small solenoid has only 12.7 mm of stroke. The large one reaches farther, but pulls with less than 1 N out here.' : ext > 8 ? 'Both solenoids are weak at this distance. The large one has no advantage.' : 'Close to home, the force climbs quickly and the large solenoid is stronger.');
+    sS.set(ext > 12.7 ? 'beyond stroke' : f.s.toFixed(1) + ' N', ext > 12.7 ? 'warn' : ''); sL.set(f.l.toFixed(1) + ' N');
+    msg.set(ext > 12.7 ? 'The ¼ in plunger has a stroke of 12.7 mm. The 11 mm plunger extends farther, but pulls with less than 1 N in this range.' : ext > 8 ? 'Both solenoids pull with less than about 1.5 N at this extension, so the larger plunger has little advantage.' : 'Below 8 mm of extension the force increases sharply, and the 11 mm plunger pulls harder.');
   }
   box.append(K.h('div', { class: 'lnote' }, 'Open circles are the datasheet values. The curves between them are estimates.'));
   draw();
@@ -323,13 +323,13 @@ A.solenoid = function (box, K) {
 A.valve = function (box, K) {
   const C = K.C, cv = K.canvas(620, 330), msg = K.msg(), call = K.call(); let on = 0, x = 0, n = 0, s = 0, vent = 0, counted = false;
   const AIR = '#2e8fd6', force = k => Math.max(0, 170 - 17 * (k - 1));
-  const sN = K.stat('Strokes used'), sF = K.stat('Force of this stroke'), sX = K.stat('Next stroke');
+  const sN = K.stat('Strokes used'), sF = K.stat('Force, this stroke'), sX = K.stat('Force, next stroke');
   const b = K.btn('Turn DO1 on', () => { if (!on && n >= 10) return; on = 1 - on; if (on) { n++; } else vent = 700; upd(); }, 'primary');
   box.append(call.el, cv.el, K.row(b, K.btn('Refill the tank', () => { n = 0; on = 0; upd(); })), K.stats(sN, sF, sX), msg.el);
   function upd() {
     call.set(`robot.digital(1, ${on});`); b.textContent = on ? 'Turn DO1 off' : 'Turn DO1 on'; b.disabled = !on && n >= 10;
-    sN.set(`${n} of 10`); sF.set(on ? force(n) + ' N' : '6 N return', on ? 'good' : ''); sX.set(n >= 10 ? 'no force left' : force(n + 1) + ' N', n >= 10 ? 'bad' : '');
-    msg.set(n >= 10 && !on ? 'The tank is empty. Refill it to continue.' : on ? 'Coil on: port 1 connects to port 2. Air flows from the tank and pushes the rod out.' : n ? 'Coil off: port 1 is blocked and the cylinder vents through port 3. The spring pulls the rod in with 6 N.' : 'Coil off: the tank is sealed and the rod is in.', n >= 10 && !on ? 'warn' : '');
+    sN.set(`${n} of 10`); sF.set(on ? force(n) + ' N' : '6 N return', on ? 'good' : ''); sX.set(n >= 10 ? '0 N' : force(n + 1) + ' N', n >= 10 ? 'bad' : '');
+    msg.set(n >= 10 && !on ? 'The tank is empty. Refill it to continue.' : on ? 'Coil on: port 1 connects to port 2. Air flows from the tank and extends the rod.' : n ? 'Coil off: port 1 is blocked and the cylinder vents through port 3. The spring retracts the rod with 6 N.' : 'Coil off: port 1 is blocked, the tank holds pressure and the rod is retracted.', n >= 10 && !on ? 'warn' : '');
   }
   function draw() {
     const g = cv.ctx; cv.clear(); const left = 1 - n / 10, P = '#1a1a1a';

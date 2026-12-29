@@ -35,7 +35,7 @@ function demoBox(title, hint, make, alt) {
   }
   return wrap;
 }
-const demoOf = (id, title) => { const e = ENTRY(id); return e.demo ? demoBox(title || (e.demoTitle && e.demoTitle !== 'Try it' ? e.demoTitle : 'Try it: ' + (e.nav || e.title)), e.demoHint, b => e.demo(b, K), e.demoAlt) : h('span'); };
+const demoOf = (id, title) => { const e = ENTRY(id); return e.demo ? demoBox(title || (e.demoTitle && e.demoTitle !== 'Try it' ? e.demoTitle : 'Interactive model: ' + (e.nav || e.title)), e.demoHint, b => e.demo(b, K), e.demoAlt) : h('span'); };
 
 // ------------------------------------------------------------------ code
 const hi = window.ManualHighlight;
@@ -55,32 +55,32 @@ function body(e, only) {
   const out = [], on = k => !only || only.includes(k), list = (cls, t, a) => h('div', { class: 'lbox ' + cls }, h('h4', null, t), h('ul', null, a.map(w => h('li', { html: md(w) }))));
   if (e.params && on('params')) out.push(h('h3', null, 'Parameters'), h('table', { class: 'params' }, h('tr', null, ['Name', 'Type', 'Value'].map(x => h('th', null, x))), e.params.map(([n, t, d]) => h('tr', null, h('td', null, h('code', null, n)), h('td', null, t), h('td', { html: md(d) })))));
   if (e.returns && on('returns')) out.push(h('h3', null, 'Returns'), h('p', { html: md(e.returns) }));
-  if (e.how && on('how')) { out.push(h('h3', null, e.howTitle || 'How it works')); e.how.forEach(p => out.push(h('p', { html: md(p) }))); }
+  if (e.how && on('how')) { out.push(h('h3', null, e.howTitle || 'Principle of operation')); e.how.forEach(p => out.push(h('p', { html: md(p) }))); }
   if (e.table && on('how')) out.push(h('div', { class: 'scroll' }, h('table', null, h('tr', null, e.table.head.map(x => h('th', null, x))), e.table.rows.map(r => h('tr', null, r.map(c => h('td', null, c)))))));
   if (e.steps && on('steps')) out.push(h('ol', null, e.steps.map(s => h('li', { html: md(s) }))));
-  if (e.watch && on('watch')) out.push(list('watch', 'Watch for', e.watch));
+  if (e.watch && on('watch')) out.push(list('watch', 'Common errors and limits', e.watch));
   if (e.trade && on('trade')) out.push(list('trade', 'Trade-offs', e.trade));
   if (e.code && on('code')) out.push(h('h3', null, e.codeTitle || 'Example sketch'), code(e.code, true));
-  if (e.builder && on('builder')) out.push(h('h3', null, 'In the State Builder'), ...[].concat(e.builder.text).map(p => h('p', { html: md(p) })), h('p', null, h('a', { href: SITE + 'me2110-state-builder/' }, 'Open the State Builder')));
+  if (e.builder && on('builder')) out.push(h('h3', null, 'State Builder equivalent'), ...[].concat(e.builder.text).map(p => h('p', { html: md(p) })), h('p', null, h('a', { href: SITE + 'me2110-state-builder/' }, 'Open the State Builder')));
   if (e.see && on('see')) out.push(h('p', { class: 'see' }, 'See also: ', e.see.map((id, i) => { const t = ENTRY(id); return t ? [i ? ', ' : '', h('a', { href: href(id) }, t.nav || t.title)] : []; }).flat()));
   return out;
 }
 
 // ------------------------------------------------------------------ interactive board
 const CONN = {
-  '#1': ['Track (input)', 'Two terminals, GND and D37. The competition track joins them for the length of the match.', 'outputs-gate'],
-  '#2': ['12 V supply (power)', 'The 12 V, 6 A supply connects here. It feeds the whole board through the #3 Power Switch.', 'safety'],
-  '#3': ['#3 Power Switch', 'Turns the board on and off. OFF before any wire moves. It is also the emergency stop.', 'safety'],
+  '#1': ['Track (input)', 'Two terminals, GND and D37. The competition track connects them for the duration of the match.', 'outputs-gate'],
+  '#2': ['12 V supply (power)', 'The 12 V, 6 A supply connects here. It powers the entire board through the #3 Power Switch.', 'safety'],
+  '#3': ['#3 Power Switch', 'Connects 12 V power to the board. Turn it OFF before moving any wire. It is also the emergency stop.', 'safety'],
   '#4': ['Motors M1 and M2 (output)', 'Two DC motors connect here. A driver chip on the board, the L298, sets the direction and speed of each one.', 'motors'],
-  '#5': ['Switch #5', 'Disconnected on current boards. It does nothing.', 'safety'],
-  '#6': ['Digital outputs DO1 to DO4 (output)', 'Solenoids and pneumatic valves connect here. Each output is fully on (12 V) or fully off.', 'solenoids'],
+  '#5': ['Switch #5', 'Disconnected. Its position has no effect.', 'safety'],
+  '#6': ['Digital outputs DO1 to DO4 (output)', 'Solenoids and pneumatic valves connect here. Each output is on (12 V) or off.', 'solenoids'],
   '#7': ['Encoder port (input)', 'GND, ENCB, ENCA and 3.3 V. Without an encoder, ENCA is switch input 2 and ENCB is switch input 3.', 'encoder'],
   '#8': ['SPI port (input)', 'Four signal pins. By default they are switch inputs 4 to 7. Use GND on #7 for the return wires.', 'switches'],
   '#9': ['Ultrasonic sensor (input)', '3.3 V, TRIG, ECHO and GND, in the same order as the sensor.', 'ultrasonic'],
   '#10': ['IR receiver (input)', 'Optional. The library does not use it.', null],
-  '#11': ['Analog port (input)', 'A0 and A1. Switch inputs 8 and 9, less reliable than 2 to 7.', 'switches'],
+  '#11': ['Analog port (input)', 'A0 and A1. Switch inputs 8 and 9, which are less reliable than inputs 2 to 7.', 'switches'],
   '#12': ['Potentiometer (input)', 'GND, A2 for the wiper, and 3.3 V.', 'potentiometer'],
-  '#13': ['LIDAR (input)', '3.3 V, SDA and SCL. It has no ground, so take GND from another connector.', 'lidar'],
+  '#13': ['LIDAR (input)', '3.3 V, SDA and SCL. It has no GND terminal, so connect GND at another connector.', 'lidar'],
 };
 const NS = 'http://www.w3.org/2000/svg', sv = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; };
 function boardTool() {
@@ -100,7 +100,7 @@ function liveTool() {
   const mot = n => K.seg({ label: 'Motor ' + n, options: [[200, 'Forward'], [0, 'Stop'], [-200, 'Reverse']], value: st.m['M' + n], on: v => { st.m['M' + n] = v; call.set(`robot.moveMotor(${n}, ${v < 0 ? 2 : 1}, ${Math.abs(v)});`); upd(); } }).el;
   const dos = [1, 2, 3, 4].map(n => K.toggle({ label: 'DO' + n, on: v => { st.d['D' + n] = v ? 1 : 0; call.set(`robot.digital(${n}, ${v ? 1 : 0});`); upd(); } }).el);
   const tr = K.toggle({ label: 'Track closed', value: true, on: v => { st.track = v; call.set(v ? 'Track closed: outputs follow the sketch.' : 'Track open: competition mode turns every output off.'); upd(); } }).el;
-  upd(); return demoBox('Turn outputs on and off', 'Watch the LEDs and the motor and output symbols on the board', box => { box.append(svg, call.el, K.row(mot(1), mot(2)), K.row(...dos, tr)); return { tick(dt) { t += dt; if (t > 100) { t = 0; bl = !bl; upd(); } } }; });
+  upd(); return demoBox('Driver board outputs', 'Command an output and observe its LED and symbol on the board', box => { box.append(svg, call.el, K.row(mot(1), mot(2)), K.row(...dos, tr)); return { tick(dt) { t += dt; if (t > 100) { t = 0; bl = !bl; upd(); } } }; });
 }
 
 // ------------------------------------------------------------------ fuses. Position on the drawing follows the fuse map.
@@ -114,9 +114,9 @@ function fuseTool() {
   const chips = FUSES.filter(f => f[3]).sort((a, b) => a[4].localeCompare(b[4])).map(f => { const b = h('button', { type: 'button', class: 'chip', onclick: () => pick(f) }, f[4].replace('LEDs ', '').replace(', position ', '-')); hot[f[3]] = b; return b; });
   function pick(f) { svg.querySelectorAll('.led').forEach(l => { if (/^PWR/.test(l.dataset.led)) l.classList.toggle('on', l.dataset.led !== f[3]); }); for (const k in hot) hot[k].setAttribute('aria-pressed', k === f[3]);
     svg.querySelectorAll('.pickring').forEach(e => e.remove()); const c = svg.querySelector(`[data-led="${f[3]}"] circle`); sv('circle', { cx: c.getAttribute('cx'), cy: c.getAttribute('cy'), r: 11, class: 'pickring' }, svg);
-    out.replaceChildren(h('b', null, `${f[4]} is dark: check fuse ${f[0]} (${f[2]})`), h('p', null, `It protects: ${f[1].replace(/^./, m => /^(Power|Teensy|L298|Motor)/.test(f[1]) ? m : m.toLowerCase())}.` + (f[0] === 'F1' || f[0] === 'F2' ? ' Check the 12 V supply on #2 first.' : ''))); }
+    out.replaceChildren(h('b', null, `${f[4]} is off: check fuse ${f[0]} (${f[2]})`), h('p', null, `Protected circuit: ${f[1].replace(/^./, m => /^(Power|Teensy|L298|Motor)/.test(f[1]) ? m : m.toLowerCase())}.` + (f[0] === 'F1' || f[0] === 'F2' ? ' Verify the 12 V supply on #2 first.' : ''))); }
   svg.querySelectorAll('.led').forEach(l => { const f = FUSES.find(k => k[3] === l.dataset.led); if (f) { l.style.cursor = 'pointer'; l.addEventListener('click', () => pick(f)); } });
-  pick(FUSES[8]); return h('div', { class: 'tool' }, svg, h('p', { class: 'pickhint' }, 'Select the LED that is dark. The label gives the LED group, then the position.'), h('div', { class: 'chips' }, chips), out);
+  pick(FUSES[8]); return h('div', { class: 'tool' }, svg, h('p', { class: 'pickhint' }, 'Select the LED that is off. Each label gives the LED group, then the position.'), h('div', { class: 'chips' }, chips), out);
 }
 
 const PINS = [['D0', '#8', 'Switch input 7, or SPI1 CS1', 'readButton(7)'], ['D1', '#8', 'Switch input 6, or SPI1 MISO1', 'readButton(6)'], ['D2', '#7', 'Encoder channel A, or switch input 2', 'encoderCount(), readButton(2)'], ['D3', '#7', 'Encoder channel B, or switch input 3', 'encoderCount(), readButton(3)'], ['D4', '#6', 'MOSFET output DO4', 'digital(4, ...)'], ['D5', '#6', 'MOSFET output DO3', 'digital(3, ...)'], ['D6', '#6', 'MOSFET output DO2', 'digital(2, ...)'], ['D7', '#6', 'MOSFET output DO1', 'digital(1, ...)'], ['D13', 'Teensy', 'Onboard LED, free for student use', 'digitalWrite(13, ...)'], ['A0 (D14)', '#11', 'Switch input 8', 'readButton(8)'], ['A1 (D15)', '#11', 'Switch input 9', 'readButton(9)'], ['A2 (D16)', '#12', 'Potentiometer wiper', 'readPOT()'], ['A4 (D18)', '#13', 'LIDAR data, SDA', 'readLIDAR()'], ['A5 (D19)', '#13', 'LIDAR clock, SCL', 'readLIDAR()'], ['D22', 'Board', 'Motor 2 status LED', 'moveMotor(2, ...)'], ['D23', 'Board', 'Motor 1 status LED', 'moveMotor(1, ...)'], ['D26', '#8', 'Switch input 5, or SPI1 MOSI1', 'readButton(5)'], ['D27', '#8', 'Switch input 4, or SPI1 SCK1', 'readButton(4)'], ['D28', '#4', 'Motor 1 direction, IN2', 'moveMotor(1, ...)'], ['D29', '#4', 'Motor 2 PWM, EN2', 'moveMotor(2, ...)'], ['D30', '#4', 'Motor 2 direction, IN4', 'moveMotor(2, ...)'], ['D31', '#4', 'Motor 2 direction, IN3', 'moveMotor(2, ...)'], ['D32', '#4', 'Motor 1 direction, IN1', 'moveMotor(1, ...)'], ['D33', '#4', 'Motor 1 PWM, EN1', 'moveMotor(1, ...)'], ['D34', '#9', 'Ultrasonic TRIG', 'readUltrasonic()'], ['D35', '#9', 'Ultrasonic ECHO', 'readUltrasonic()'], ['D36', '#10', 'IR receiver, optional', 'Not used'], ['D37', '#1', 'Track input, switch input 1', 'trackCircuit(), readButton(1)']];
@@ -152,7 +152,7 @@ function make(c) {
     else if (n.closest('.lcodewrap,.ldemowrap') || n.classList.contains('sig')) return; else r = code(n.textContent, !!a('data-run'), a('data-lang') === 'text');
     n.replaceWith(r);
   });
-  const ft = $('#fusetable', s); if (ft) ft.append(h('tr', null, ['Fuse', 'Protects', 'Rating', 'Status LED'].map(x => h('th', null, x))), ...FUSES.map(f => h('tr', null, h('td', null, h('b', null, f[0])), h('td', null, f[1]), h('td', null, f[2]), h('td', null, f[4]))));
+  const ft = $('#fusetable', s); if (ft) ft.append(h('tr', null, ['Fuse', 'Protected circuit', 'Rating', 'Status LED'].map(x => h('th', null, x))), ...FUSES.map(f => h('tr', null, h('td', null, h('b', null, f[0])), h('td', null, f[1]), h('td', null, f[2]), h('td', null, f[4]))));
   const pt = $('#pintable', s); if (pt) { const rows = PINS.map(p => h('tr', null, h('td', null, h('b', null, p[0])), h('td', null, p[1]), h('td', null, p[2]), h('td', null, h('code', null, p[3])))); pt.append(h('tr', null, ['Pin', 'Connector', 'Function', 'Library call'].map(x => h('th', null, x))), ...rows); $('#pinfilter', s).addEventListener('input', ev => { const q = ev.target.value.trim().toLowerCase(); rows.forEach(r => r.hidden = q && !r.textContent.toLowerCase().includes(q)); }); }
   return s;
 }
@@ -165,7 +165,7 @@ function show(id, focus) {
   if (c !== cur) {
     stopAll(); cur = c; const s = make(c), p = chapters[c.i - 1], n = chapters[c.i + 1];
     s.append(h('nav', { class: 'pn', 'aria-label': 'Previous and next chapter' }, p ? h('a', { href: '#' + p.id }, h('span', null, 'Previous'), label(p)) : h('i'), n ? h('a', { href: '#' + n.id, class: 'nx' }, h('span', null, 'Next'), label(n)) : h('i')));
-    book.replaceChildren(s); document.title = c.title + ' · ME2110 Mechatronics Manual'; $$('a', nav).forEach(a => a.id === 't-' + c.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    book.replaceChildren(s); document.title = c.title + ' | ME2110 Mechatronics Manual'; $$('a', nav).forEach(a => a.id === 't-' + c.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     const on = $('[aria-current]', nav); if (on) { const g = on.closest('details'); if (g) g.open = true; const r = on.getBoundingClientRect(), b = nav.getBoundingClientRect(); if (r.top < b.top || r.bottom > b.bottom) nav.scrollTop += r.top - b.top - 80; }
   }
   document.body.classList.remove('menu'); $('#menub').setAttribute('aria-expanded', 'false');

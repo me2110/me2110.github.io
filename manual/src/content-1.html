@@ -1,88 +1,96 @@
-<section id="start" data-g="Start here" data-t="Introduction">
-<p class="lead">This manual covers the Teensy 4.1, the ME2110 driver board, and every sensor, motor, solenoid and valve in the mechatronics kit. Each chapter explains one part, shows how to wire it, and runs a live model of how it behaves.</p>
+<section id="start" data-g="Getting started" data-t="Introduction">
+<p class="lead">This manual covers the Teensy 4.1 microcontroller, the ME2110 driver board, and every sensor, motor, solenoid and valve in the mechatronics kit. Each component chapter defines the operating principle, the wiring and the library function, with an interactive model of the behavior.</p>
 <h3>Inputs and outputs</h3>
-<p>Every electrical part in the kit is either an input or an output. An <b>input</b> gives the Teensy information. An <b>output</b> makes something move. The program connects the two.</p>
-<m-an k="io" t="From input to output" d="Press the switch, then change the rule in the program"></m-an>
+<p>Every electrical component in the kit is either an input or an output. An <b>input</b> sends information to the Teensy. An <b>output</b> receives power from the driver board and produces motion. The program defines the relationship between them.</p>
+<m-an k="io" t="Input, program and output" d="Press the switch, then change the rule in the program"></m-an>
 <table><tr><th></th><th>Input</th><th>Output</th></tr>
-<tr><td><b>Purpose</b></td><td>Tells the Teensy what is happening</td><td>Moves part of the robot</td></tr>
-<tr><td><b>Kit parts</b></td><td>Switches, potentiometer (knob), encoder, ultrasonic sensor, LIDAR</td><td>Motors, solenoids, pneumatic valves</td></tr>
-<tr><td><b>The wire carries</b></td><td>A small signal into the board</td><td>12 V power out of the board</td></tr>
-<tr><td><b>The program</b></td><td>Reads it</td><td>Commands it</td></tr></table>
-<p>The Teensy is the small computer that runs the program. It is far too weak to power a motor. It sits on the <b>driver board</b>, which switches 12 V power to each output when the program commands it.</p>
+<tr><td><b>Purpose</b></td><td>Reports a condition or measurement</td><td>Produces motion or force</td></tr>
+<tr><td><b>Kit components</b></td><td>Switches, potentiometer (knob), encoder, ultrasonic sensor, LIDAR</td><td>Motors, solenoids, pneumatic valves</td></tr>
+<tr><td><b>Electrical connection</b></td><td>A signal of 0 to 3.3 V into the board</td><td>12 V power out of the board</td></tr>
+<tr><td><b>Program action</b></td><td>Reads the input</td><td>Commands the output</td></tr></table>
+<p>The Teensy is the microcontroller, a single-chip computer that runs the program. Its pins supply 3.3 V signals and cannot supply the current a motor needs. The <b>driver board</b> holds the Teensy and switches 12 V power to each output when the program commands it.</p>
 <h3>How a robot works</h3>
-<p>The program is called a <b>sketch</b>. Its <code>setup()</code> section runs once at power-up. Its <code>loop()</code> section then repeats three steps until the power is off: read the inputs, decide what to do, and command the outputs. This example drives until a wall is closer than 20 cm.</p>
-<m-an k="robot" t="One rule, repeated" d="Follow one pass of loop(), then make the passes fast"></m-an>
-<p>The program never watches the wall continuously. It knows only the last reading, so a slow pass makes the robot react late. The Teensy completes thousands of passes per second when nothing in the sketch makes it wait.</p>
-<h3>Where to begin</h3>
+<p>An Arduino program is called a <b>sketch</b>. Its <code>setup()</code> function runs once at power-up. Its <code>loop()</code> function then repeats three steps until power is removed: read the inputs, decide on an action, and command the outputs. One execution of <code>loop()</code> is a <b>pass</b>. In this example, the motor runs until the measured distance to a wall is less than 20 cm.</p>
+<m-an k="robot" t="Read, decide and act in loop()" d="Follow one pass of loop(), then increase the loop speed"></m-an>
+<p>The program does not measure the distance continuously. It acts on the most recent reading, so a slow pass delays the response of the robot. The Teensy completes thousands of passes per second when no statement in the sketch blocks <code>loop()</code>.</p>
+<h3>Recommended chapters</h3>
 <ul class="paths">
-<li><a href="#safety">Power and safety</a><span>Read before connecting any wire.</span></li>
-<li><a href="#install">Install the software</a><span>Arduino IDE, Teensy support and the two libraries.</span></li>
-<li><a href="#board">The driver board</a><span>Find any connector and see what it does.</span></li>
-<li><a href="#pneu-build">Assemble a leak-free circuit</a><span>Seal every pneumatic joint, then test for leaks.</span></li>
-<li><a href="#troubleshooting">Troubleshooting</a><span>Find out why a part does not work.</span></li>
+<li><a href="#safety">Power and safety</a><span>Required reading before connecting any wire.</span></li>
+<li><a href="#install">Install the software</a><span>Arduino IDE, Teensy board support and two libraries.</span></li>
+<li><a href="#board">The driver board</a><span>Location and function of every connector.</span></li>
+<li><a href="#pneu-build">Leak-free pneumatic assembly</a><span>Sealing method for every joint, and the leak test.</span></li>
+<li><a href="#troubleshooting">Troubleshooting</a><span>Diagnosis by symptom.</span></li>
 </ul>
-<p>The <a href="https://me2110.martinjacobson.com/me2110-tasks/">Mechatronics Training Tasks</a> use the same figures in a guided first run on real hardware. The <a href="https://me2110.martinjacobson.com/me2110-logic-sandbox/">Logic Sandbox</a> runs a complete sketch on a simulated board.</p>
-<h3>The Teensy 4.1</h3>
-<div class="side"><div><p>The Teensy 4.1 is a microcontroller board with a 600 MHz ARM Cortex-M7 processor. A microcontroller runs one program directly on the chip, with no operating system. It is programmed in C++ through the Arduino IDE.</p>
-<p>All of its signal pins work at 3.3 V. Connecting 5 V or 12 V to a signal pin destroys the processor.</p></div><m-photo s="teensy.jpg" c="Teensy 4.1 microcontroller, about 61 mm long."></m-photo></div>
+<p>The <a href="https://me2110.martinjacobson.com/me2110-tasks/">Mechatronics Training Tasks</a> apply the same figures in guided exercises on the hardware. The <a href="https://me2110.martinjacobson.com/me2110-logic-sandbox/">Logic Sandbox</a> runs a complete sketch on a simulated board.</p>
+<h3>Teensy 4.1 microcontroller</h3>
+<div class="side"><div><p>The Teensy 4.1 is a microcontroller board with a 600 MHz ARM Cortex-M7 processor. It runs one program directly on the processor, without an operating system. Sketches are written in C++ and uploaded with the Arduino IDE.</p>
+<p>All signal pins operate at 3.3 V. Connecting 5 V or 12 V to a signal pin destroys the processor.</p></div><m-photo s="teensy.jpg" c="Teensy 4.1 microcontroller, about 61 mm long."></m-photo></div>
 </section>
 
-<section id="safety" data-g="Start here" data-t="Power and safety">
-<p class="lead">Most damaged boards come from moving a wire while the power is on. Three habits prevent it.</p>
-<div class="warn"><b>Before touching any wire</b><ol><li>Turn the #3 Power Switch OFF. This applies to motors, solenoids, valves, sensors and the USB cable.</li><li>Match every wire to its label on the board and on the sensor, pin by pin. Wire color proves nothing.</li><li>Turn the #3 Power Switch ON only after the check is complete.</li></ol></div>
+<section id="safety" data-g="Getting started" data-t="Power and safety">
+<p class="lead">Most driver board damage occurs when a wire is moved while the power is on. Complete these three steps before every wiring change.</p>
+<div class="warn"><b>Before changing any wiring</b><ol><li>Turn the #3 Power Switch OFF. This applies to motors, solenoids, valves, sensors and the USB cable.</li><li>Match every wire to its label on the board and on the component, terminal by terminal. Wire color does not identify a terminal.</li><li>Turn the #3 Power Switch ON only after every connection is verified.</li></ol></div>
 <m-fig k="power" c="The #3 Power Switch is at the top of the board, beside the 12 V input (#2). Switch #5, beside the USB port, is disconnected."></m-fig>
-<h3>Where power comes from</h3>
-<table><tr><th>Source</th><th>Runs</th><th>Used for</th></tr>
+<h3>Understanding power and signals</h3>
+<p>Two types of circuit connect to the driver board. A <b>power circuit</b> delivers the energy that operates a component. A <b>signal circuit</b> carries information between a component and the Teensy as a voltage, with almost no current. Both use <b>GND</b> (ground), the 0 V reference and return path.</p>
+<table><tr><th>Circuit</th><th>Voltage</th><th>Function</th><th>Terminals</th></tr>
+<tr><td>12 V power</td><td>12 V</td><td>Operates motors, solenoids and valves</td><td>#2, #4 and #6</td></tr>
+<tr><td>Sensor power</td><td>3.3 V</td><td>Operates the sensors</td><td>Terminals labeled 3.3 V</td></tr>
+<tr><td>Signal</td><td>0 to 3.3&nbsp;V</td><td>Carries a switch state, measurement or trigger</td><td>Terminals with a signal name, such as ECHO, SDA or A2</td></tr>
+<tr><td>GND</td><td>0 V</td><td>Completes power and signal circuits</td><td>Terminals labeled GND</td></tr></table>
+<p>A signal terminal accepts 3.3 V at most. Never connect it to a 12 V or 5 V power circuit.</p>
+<h3>Power sources</h3>
+<table><tr><th>Source</th><th>Components powered</th><th>Use</th></tr>
 <tr><td>USB cable</td><td>The Teensy only</td><td>Uploading a sketch and reading the Serial Monitor</td></tr>
-<tr><td>12 V, 6 A supply on #2</td><td>The Teensy, sensors, motors, solenoids and valves</td><td>Testing mechanisms and running a match</td></tr></table>
-<p>With the #3 Power Switch OFF, every sensor, motor, solenoid and valve is off, even while the Teensy runs from USB. A sensor that always reports -1, the error value, often has no 12 V supply.</p>
+<tr><td>12 V, 6 A supply on #2</td><td>The Teensy, sensors, motors, solenoids and valves</td><td>Testing mechanisms and competing</td></tr></table>
+<p>With the #3 Power Switch OFF, every sensor, motor, solenoid and valve is unpowered, even while the Teensy runs from USB. If a distance sensor returns only -1, its error value, first verify that the #3 Power Switch is ON.</p>
 <p>Switch #5, labeled for USB power, is disconnected. Its position has no effect.</p>
-<h3>Three connections that destroy parts</h3>
-<m-an k="shorts" t="Wrong and correct wiring" d="Choose a mistake, then switch to the correct wiring"></m-an>
-<table><tr><th>Mistake</th><th>Result</th></tr>
-<tr><td>12 V or 5 V on a terminal that carries a signal</td><td>The Teensy fails immediately</td></tr>
-<tr><td>3.3 V joined directly to GND (ground, the 0 V side of the supply), for example through a switch</td><td>The sensor supply shorts and its fuse opens</td></tr>
-<tr><td>Swapped 3.3 V and GND on a sensor</td><td>The sensor overheats and fails</td></tr></table>
-<h3>Stopping the robot</h3>
-<p>The #3 Power Switch is the emergency stop. It cuts all power to the motors, solenoids and valves. <a href="#outputs-gate">Competition mode</a> also turns them off when a match ends, but it is software, so never rely on it to protect hands.</p>
+<h3>Wiring faults that damage components</h3>
+<m-an k="shorts" t="Incorrect and correct wiring" d="Select a fault, then compare it with the correct wiring"></m-an>
+<table><tr><th>Wiring fault</th><th>Result</th></tr>
+<tr><td>12 V or 5 V connected to a signal terminal</td><td>The Teensy fails immediately</td></tr>
+<tr><td>3.3 V connected directly to GND, for example through a switch</td><td>A short circuit opens the fuse, and the sensors on that supply lose power</td></tr>
+<tr><td>3.3 V and GND reversed at a sensor</td><td>The sensor overheats and fails</td></tr></table>
+<h3>Emergency stop</h3>
+<p>The #3 Power Switch is the emergency stop. It disconnects 12 V power from the motors, solenoids and valves. <a href="#outputs-gate">Competition mode</a> also turns the outputs off when a match ends, but it is a software function and is not a safety device. Turn the #3 Power Switch OFF before reaching into a mechanism.</p>
 </section>
 
-<section id="board" data-g="Start here" data-t="The driver board">
-<p class="lead">Each terminal block has a number from #1 to #13. Every figure in this manual uses those numbers.</p>
+<section id="board" data-g="Getting started" data-t="The driver board">
+<p class="lead">Numbers #1 to #13 identify the connectors and switches on the driver board. Every figure in this manual uses the same numbers.</p>
 <m-board></m-board>
-<h3>Output names</h3>
+<h3>Output terminals</h3>
 <table><tr><th>Name</th><th>Meaning</th><th>Connects to</th></tr>
-<tr><td><b>M1, M2</b></td><td>Motor outputs 1 and 2. Each runs forward or in reverse, at any speed.</td><td>DC motors</td></tr>
-<tr><td><b>DO1 to DO4</b></td><td>Digital outputs 1 to 4. Digital means two states only: fully on or fully off.</td><td>Solenoids and pneumatic valves</td></tr></table>
-<p>Turn outputs on and off below. The dark bar shows the line of code that gives each command. The <b>track</b> is an input: two contacts that the competition track joins for the length of a match. This model runs in competition mode, so the outputs work only while the track is closed.</p>
+<tr><td><b>M1, M2</b></td><td>Motor outputs 1 and 2. Each runs forward or in reverse at a commanded speed.</td><td>DC motors</td></tr>
+<tr><td><b>DO1 to DO4</b></td><td>Digital outputs 1 to 4. A digital output has two states: on (12 V) or off.</td><td>Solenoids and pneumatic valves</td></tr></table>
+<p>The model below commands each output and shows the corresponding line of code in the dark bar. The <b>track</b> is an input: two contacts that the competition track connects for the duration of a match. The model runs in competition mode, so the outputs operate only while the track circuit is closed.</p>
 <m-live></m-live>
-<h3>Reading the figures</h3>
+<h3>Wire colors in the figures</h3>
 <table><tr><th>Color</th><th>Meaning</th></tr>
 <tr><td><i class="sw" style="background:#c0392b"></i>Red</td><td>Supply: 3.3 V for sensors, 12 V for outputs</td></tr>
-<tr><td><i class="sw" style="background:#222"></i>Black</td><td>GND, the 0 V return path for every circuit</td></tr>
-<tr><td><i class="sw" style="background:#27ae60"></i>Green</td><td>Digital signal: two states only, HIGH (3.3 V) or LOW (0 V)</td></tr>
+<tr><td><i class="sw" style="background:#222"></i>Black</td><td>GND, the 0 V reference and return path</td></tr>
+<tr><td><i class="sw" style="background:#27ae60"></i>Green</td><td>Digital signal: two states, HIGH (3.3 V) or LOW (0 V)</td></tr>
 <tr><td><i class="sw" style="background:#8e44ad"></i>Purple</td><td>Analog signal: any voltage from 0 to 3.3 V</td></tr></table>
-<p>In the wiring figures, extra colors separate wires that run side by side.</p>
-<h3>Making a reliable screw terminal connection</h3>
-<ol><li>Strip about 6 mm of insulation and twist the strands.</li><li>Insert the wire so the metal gate closes on bare copper, not on insulation.</li><li>Tighten, then pull on the wire. It must not move.</li><li>Check that no loose strand touches the next terminal.</li></ol>
+<p>Some wiring figures use additional colors to distinguish adjacent wires.</p>
+<h3>Screw terminal connections</h3>
+<ol><li>Strip about 6 mm of insulation and twist the strands.</li><li>Insert the wire until the terminal clamp closes on bare copper, not on insulation.</li><li>Tighten the screw, then pull on the wire. The wire must not move.</li><li>Verify that no stray strand touches the adjacent terminal.</li></ol>
 </section>
 
-<section id="install" data-g="Start here" data-t="Install the software">
-<p class="lead">The Arduino IDE needs three additions: Teensy board support, the me2110 library and the VL53L0X library for the LIDAR.</p>
+<section id="install" data-g="Getting started" data-t="Install the software">
+<p class="lead">The Arduino IDE requires three additions: Teensy board support, the me2110 library and the VL53L0X library for the LIDAR.</p>
 <div class="note">Use the desktop IDE from <a href="https://www.arduino.cc/en/software">arduino.cc</a>. The Microsoft Store and Mac App Store versions cannot install Teensy support.</div>
-<h3>1. Add Teensy support</h3>
+<h3>1. Install Teensy board support</h3>
 <div class="side"><div><ol><li>Open <b>File &gt; Preferences</b> (macOS: <b>Arduino IDE &gt; Settings</b>).</li><li>Paste this address into <b>Additional Boards Manager URLs</b>:<pre data-lang="text">https://www.pjrc.com/teensy/package_teensy_index.json</pre></li><li>Open <b>Tools &gt; Board &gt; Boards Manager</b> and search for Teensy.</li><li>Install <b>Teensy (for Arduino IDE 2.x.x)</b> by Paul Stoffregen.</li><li>Close and reopen the IDE.</li></ol></div><m-photo s="boards.png" c="Teensy support in the Boards Manager."></m-photo></div>
-<h3>2. Add the libraries</h3>
+<h3>2. Install the libraries</h3>
 <p>Download <code>me2110.zip</code> and <code>vl53l0x.zip</code> from Canvas.</p>
 <p><b>Windows:</b> Choose <b>Sketch &gt; Include Library &gt; Add .ZIP Library</b> and select <code>me2110.zip</code>. Repeat for <code>vl53l0x.zip</code>.</p>
 <p><b>macOS:</b> Unzip both files. Copy the two folders into <code>Documents/Arduino/libraries</code>, creating the <code>libraries</code> folder if it is missing. Restart the IDE.</p>
-<h3>3. Check the result</h3>
-<div class="side"><div><p>Open <b>Sketch &gt; Include Library</b>. Both <b>me2110</b> and <b>VL53L0X</b> must appear in the list.</p><p>If one is missing, open its folder. The <code>.h</code> and <code>.cpp</code> files, or a <code>src</code> folder that contains them, must sit directly inside it. Unzipping sometimes adds an extra wrapper folder, such as <code>libraries/me2110/me2110</code>. Move the inner folder up one level.</p></div><m-photo s="include.png" c="Both libraries listed under Sketch &gt; Include Library."></m-photo></div>
+<h3>3. Verify the installation</h3>
+<div class="side"><div><p>Open <b>Sketch &gt; Include Library</b>. Both <b>me2110</b> and <b>VL53L0X</b> must appear in the list.</p><p>If a library is missing, open its folder. The <code>.h</code> and <code>.cpp</code> files, or a <code>src</code> folder that contains them, must sit directly inside it. Extraction can create an additional outer folder, such as <code>libraries/me2110/me2110</code>. Move the inner folder up one level.</p></div><m-photo s="include.png" c="Both libraries listed under Sketch &gt; Include Library."></m-photo></div>
 </section>
 
-<section id="upload" data-g="Start here" data-t="Upload the first sketch">
-<p class="lead">This sketch blinks the orange LED on the Teensy. It tests the software, the cable and the port before any wiring is involved.</p>
-<ol><li>Turn the #3 Power Switch OFF, then plug the USB cable into the Teensy.</li><li>Choose <b>Tools &gt; Board &gt; Teensy &gt; Teensy 4.1</b>.</li><li>Choose the Teensy under <b>Tools &gt; Port</b>. Repeat this step each time the cable is unplugged.</li><li>Paste the sketch and press <b>Verify</b> (check mark) to find errors without uploading.</li><li>Press <b>Upload</b> (arrow). A small Teensy window opens and does its work without any clicks.</li></ol>
+<section id="upload" data-g="Getting started" data-t="Upload the first sketch">
+<p class="lead">This sketch blinks the orange LED on the Teensy. A successful upload verifies the software installation, the USB cable and the port before any wiring is connected.</p>
+<ol><li>Turn the #3 Power Switch OFF, then plug the USB cable into the Teensy.</li><li>Choose <b>Tools &gt; Board &gt; Teensy &gt; Teensy 4.1</b>.</li><li>Select the Teensy under <b>Tools &gt; Port</b>. Repeat this step each time the cable is reconnected.</li><li>Paste the sketch and press <b>Verify</b> (check mark) to compile the sketch and list errors without uploading.</li><li>Press <b>Upload</b> (arrow). The Teensy Loader window opens and completes the upload automatically.</li></ol>
 <pre data-run="First sketch">#include &lt;me2110.h&gt;
 me2110 robot(1);              // one robot object per sketch
 
@@ -94,7 +102,7 @@ void setup() {                // runs once at power-up
   Serial.begin(9600);
 }
 
-void loop() {                 // runs again and again
+void loop() {                 // repeats until power is off
   if (millis() - lastBlink &gt;= 500) {
     lastBlink = millis();
     ledOn = 1 - ledOn;
@@ -102,24 +110,24 @@ void loop() {                 // runs again and again
     Serial.println(ledOn);
   }
 }</pre>
-<div class="side"><div><h3>The parts of a sketch</h3><p><code>#include &lt;me2110.h&gt;</code> loads the library. <code>me2110 robot(1);</code> creates the object that every library call uses. The number in parentheses is required by older sketches and has no effect.</p><p><code>setup()</code> runs once. <code>loop()</code> repeats until the power is cut. Variables declared above <code>setup()</code> keep their values from one pass of <code>loop()</code> to the next.</p><h3>Serial Monitor</h3><p>Open <b>Tools &gt; Serial Monitor</b> to read what the sketch prints. Only one program can use the port, so close the monitor before connecting the Logic Sandbox to the Teensy.</p></div><m-photo s="port.png" c="Selecting the Teensy under Tools &gt; Port."></m-photo></div>
+<div class="side"><div><h3>Sketch structure</h3><p><code>#include &lt;me2110.h&gt;</code> loads the library. <code>me2110 robot(1);</code> creates the object that every library call uses. The number in parentheses is kept for compatibility with older sketches and has no effect.</p><p><code>setup()</code> runs once. <code>loop()</code> repeats until power is removed. Variables declared above <code>setup()</code> keep their values from one pass of <code>loop()</code> to the next.</p><h3>Serial Monitor</h3><p>Open <b>Tools &gt; Serial Monitor</b> to read the text the sketch prints. Only one program can use the port at a time, so close the Serial Monitor before connecting the Logic Sandbox to the Teensy.</p></div><m-photo s="port.png" c="Selecting the Teensy under Tools &gt; Port."></m-photo></div>
 </section>
 
-<section id="cpp" data-g="Start here" data-t="C++ refresher">
-<p class="lead">C++ differs from MATLAB in three ways that cause most first errors: variables have declared types, statements end with a semicolon, and counting starts at 0.</p>
+<section id="cpp" data-g="Getting started" data-t="C++ fundamentals">
+<p class="lead">C++ differs from MATLAB in three ways: every variable has a declared type, every statement ends with a semicolon, and array indices start at 0.</p>
 <h3>Variables and types</h3>
 <pre>int   distance = 0;            // whole number
 float voltage  = 3.3;          // number with decimals
 bool  armed    = false;        // true or false
 unsigned long startTime = 0;   // use for every millis() value</pre>
-<table><tr><th>Type</th><th>Size on the Teensy 4.1</th><th>Range</th><th>Use for</th></tr>
+<table><tr><th>Type</th><th>Size on the Teensy 4.1</th><th>Range</th><th>Application</th></tr>
 <tr><td><code>bool</code></td><td>8 bits</td><td>true or false</td><td>Flags</td></tr>
 <tr><td><code>int</code></td><td>32 bits</td><td>About ±2.1 billion</td><td>Sensor readings, counters, speeds</td></tr>
 <tr><td><code>unsigned long</code></td><td>32 bits</td><td>0 to about 4.3 billion</td><td>Times from <code>millis()</code></td></tr>
-<tr><td><code>float</code></td><td>32 bits</td><td>About 7 significant digits</td><td>Calibration, ratios</td></tr>
+<tr><td><code>float</code></td><td>32 bits</td><td>About 7 significant digits</td><td>Calibration and ratios</td></tr>
 <tr><td><code>enum</code></td><td>Set by the compiler</td><td>A list of names</td><td>States of a <a href="#statemachine">state machine</a></td></tr></table>
-<p>An <code>int</code> is 16 bits on an Arduino Uno and 32 bits on the Teensy 4.1. Online examples written for the Uno may warn about a limit of 32,767 that does not apply here.</p>
-<h3>Decisions and loops</h3>
+<p>An <code>int</code> is 16 bits on an Arduino Uno and 32 bits on the Teensy 4.1. The limit of 32,767 stated in many Uno examples does not apply to the Teensy.</p>
+<h3>Conditional statements and loops</h3>
 <pre>if (distance &gt;= 0 &amp;&amp; distance &lt; 10) {
   robot.moveMotor(1, 1, 0);
 } else {
@@ -135,53 +143,53 @@ for (int i = 0; i &lt; 5; i++) {   // runs 5 times: i = 0, 1, 2, 3, 4
 <tr><td><code>!=</code></td><td>Not equal</td><td><code>!</code></td><td>Logical NOT</td></tr>
 <tr><td><code>&amp;&amp;</code></td><td>Logical AND</td><td><code>||</code></td><td>Logical OR</td></tr>
 <tr><td><code>++</code></td><td>Add 1</td><td><code>%</code></td><td>Remainder after division</td></tr></table>
-<h3>Four errors to check first</h3>
-<ul><li><b>One equals sign in a test.</b> <code>if (x = 1)</code> sets <code>x</code> to 1 and is always true. Write <code>if (x == 1)</code>.</li><li><b>Integer division.</b> <code>5 / 2</code> is 2. Write <code>5.0 / 2</code> to get 2.5.</li><li><b>A missing semicolon.</b> The compiler often reports the line after the real one.</li><li><b>A variable declared inside <code>loop()</code>.</b> It resets on every pass. Declare it above <code>setup()</code> to keep its value.</li></ul>
-<p>Press Ctrl+T (Cmd+T on macOS) to indent the sketch automatically. A misplaced brace shows up as wrong indentation.</p>
+<h3>Common syntax and logic errors</h3>
+<ul><li><b>Assignment in place of comparison.</b> <code>if (x = 1)</code> sets <code>x</code> to 1 and is always true. Write <code>if (x == 1)</code>.</li><li><b>Integer division.</b> <code>5 / 2</code> is 2. Write <code>5.0 / 2</code> to get 2.5.</li><li><b>Missing semicolon.</b> The compiler often reports the line after the error.</li><li><b>Variable declared inside <code>loop()</code>.</b> The variable is initialized again on every pass. Declare it above <code>setup()</code> to retain its value.</li></ul>
+<p>Press Ctrl+T (Cmd+T on macOS) to indent the sketch automatically. Unexpected indentation indicates a misplaced brace.</p>
 </section>
 
 <section id="switches" data-g="Inputs" data-t="Switches">
-<p class="lead">A switch opens or closes a circuit between a signal pin and GND. <code>readButton()</code> returns 1 when the circuit is closed and 0 when it is open.</p>
-<m-an k="contact" t="Inside a limit switch" d="Press the lever, then change the contact that carries the signal wire"></m-an>
-<h3>Why closed reads as 1</h3>
-<p>A pull-up resistor inside the Teensy holds each switch input at 3.3 V. Closing the switch connects the pin to GND, and the voltage falls to 0 V. The library inverts that reading, so a closed circuit returns 1.</p>
-<h3>Switches in the kit</h3>
-<m-fig k="switches3" c="Kit switches and their terminals. COM connects to NO while the switch is pressed, and to NC while it is not."></m-fig>
-<p>The roller and long-arm switches are momentary: they return to rest when released. They are single-pole, double-throw (SPDT) switches with three terminals: common (COM), normally open (NO) and normally closed (NC). A maintained switch holds its new state until it is pressed again. Test the pushbutton to see which kind it is.</p>
-<h3>Choose NO or NC</h3>
-<p>Use NC for any switch that stops motion. A healthy NC circuit reads 1 at rest, so a cut wire or loose terminal reads 0, the same as a pressed switch, and the robot stops. The same fault on an NO circuit looks like a switch that was never pressed, and the robot keeps driving.</p>
+<p class="lead">A switch opens or closes the circuit between a signal terminal and GND. <code>readButton()</code> returns 1 when the circuit is closed and 0 when it is open.</p>
+<m-an k="contact" t="Limit switch contacts" d="Press the lever, then move the signal wire between NO and NC"></m-an>
+<h3>Pull-up resistors and input logic</h3>
+<p>A pull-up resistor connects each switch input to 3.3 V, so an open circuit reads HIGH. Closing the switch connects the pin to GND, and the voltage falls to 0 V. The library inverts the reading, so a closed circuit returns 1.</p>
+<h3>Kit switches</h3>
+<m-fig k="switches3" c="Kit switches and terminals. COM connects to NO while the switch is pressed and to NC while it is released."></m-fig>
+<p>The roller and long-arm switches are momentary, which means they return to the rest position when released. They are single-pole, double-throw (SPDT) switches with three terminals: common (COM), normally open (NO) and normally closed (NC). A maintained switch holds its state until it is pressed again. Test the pushbutton to determine whether it is momentary or maintained.</p>
+<h3>Selecting NO or NC contacts</h3>
+<p>Use the NC contact for any switch that stops motion. An intact NC circuit reads 1 at rest. A cut wire or loose terminal reads 0, the same as a pressed switch, so the robot stops. The same fault in an NO circuit reads the same as a released switch, so the robot continues to move.</p>
 <m-tr k="failanim"></m-tr>
-<table><tr><th>Condition</th><th>Wired to NO</th><th>Wired to NC</th></tr><tr><td>Not pressed</td><td>0</td><td>1</td></tr><tr><td>Pressed</td><td>1</td><td>0</td></tr><tr class="fault"><td>Wire cut or terminal loose</td><td>0: looks idle, motion continues</td><td>0: looks pressed, motion stops</td></tr></table>
-<h3 id="switch-mount">Mount the switch beside the path</h3>
-<p>A limit switch is a sensor, not a bumper. The lever travels only a few millimeters, and a robot coasts farther than that after its motors turn off. Mount the switch so the moving part slides past the lever, and add a rigid hard stop that takes the load.</p>
+<table><tr><th>Condition</th><th>Wired to NO</th><th>Wired to NC</th></tr><tr><td>Released</td><td>0</td><td>1</td></tr><tr><td>Pressed</td><td>1</td><td>0</td></tr><tr class="fault"><td>Cut wire or loose terminal</td><td>0: same as released, motion continues</td><td>0: same as pressed, motion stops</td></tr></table>
+<h3 id="switch-mount">Mounting and overtravel</h3>
+<p>A limit switch measures position and cannot carry an impact load. The lever travels only a few millimeters, and a robot coasts farther than that after its motors turn off. Mount the switch beside the path so the moving part slides past the lever, and add a rigid hard stop to carry the load.</p>
 <m-tr k="bumpanim"></m-tr>
 <h3>Wiring</h3>
-<p>The board has room for eight switches in addition to the track input. Use inputs 2 to 7 first.</p>
-<div class="figgrid"><m-fig k="switch23" c="Inputs 2 and 3 on the encoder port (#7). Available when no encoder is connected."></m-fig><m-fig k="switch47" c="Inputs 4 to 7 on the SPI port (#8). The ground wires go to GND on #7. An encoder can stay connected."></m-fig><m-fig k="switch89" c="Inputs 8 and 9 on the analog port (#11). Use these last, because they are less reliable."></m-fig><m-fig k="track" c="The track input (#1). A pushbutton stands in for the track during bench tests."></m-fig></div>
-<p>The figures show NO wiring. For a switch that stops motion, move the signal wire from NO to NC. GND stays on COM.</p>
-<h3>In code</h3>
+<p>The board accepts eight switches in addition to the track input. Assign inputs 2 to 7 before inputs 8 and 9.</p>
+<div class="figgrid"><m-fig k="switch23" c="Inputs 2 and 3 on the encoder port (#7). Available only when no encoder is connected."></m-fig><m-fig k="switch47" c="Inputs 4 to 7 on the SPI port (#8). The ground wires connect to GND on #7. An encoder can remain connected."></m-fig><m-fig k="switch89" c="Inputs 8 and 9 on the analog port (#11). These inputs are less reliable, so assign them last."></m-fig><m-fig k="track" c="The track input (#1). A pushbutton simulates the track during bench testing."></m-fig></div>
+<p>The figures show NO wiring. For a switch that stops motion, move the signal wire from NO to NC. GND remains on COM.</p>
+<h3>Reading switches in code</h3>
 <p>Read each switch once at the top of <code>loop()</code> and store the value. See <a href="#fn-readButton">readButton()</a>, <a href="#debounce">Debouncing</a> and <a href="#edge">Rising and falling edges</a>.</p>
 </section>
 
 <section id="debounce" data-g="Inputs" data-t="Debouncing" data-con="debounce">
-<p class="lead">Metal contacts bounce when they meet. For a few milliseconds the circuit opens and closes several times, and a fast loop sees one press as many.</p>
+<p class="lead">Metal contacts bounce when they close. For a few milliseconds the circuit opens and closes repeatedly, and <code>loop()</code> can read one press as several. Debouncing filters these transitions.</p>
 <m-tr k="debanim"></m-tr>
-<p>The filter restarts a timer at every change. It accepts a new state only after the reading has stayed the same for the whole window.</p>
-<h3>Try it</h3>
+<p>The filter restarts a timer at every change. It accepts a new state only after the reading remains constant for the full debounce window, which is 15 ms in this course.</p>
+<h3>Effect of debouncing</h3>
 <m-demo id="debounce"></m-demo>
-<h3>In code</h3>
-<p>Call <code>robot.debounceInputs(15);</code> once in <code>setup()</code>. The library then checks every switch once per millisecond in the background, so the filter works at any loop speed. A press must last longer than the window to count.</p>
+<h3>Library debounce filter</h3>
+<p>Call <code>robot.debounceInputs(15);</code> once in <code>setup()</code>. The library then samples every switch once per millisecond on a hardware timer, so the filter is independent of loop speed. A press must last longer than the window to register.</p>
 <m-body id="debounce"></m-body>
 </section>
 
 <section id="edge" data-g="Inputs" data-t="Rising and falling edges" data-con="edge">
-<p class="lead"><code>readButton()</code> reports a level: 1 for as long as the switch is closed. To act once per press, detect the edge, which is the single pass of <code>loop()</code> where the reading changes.</p>
-<m-an k="edges" t="One press, pass by pass" d="Step through loop() and compare now with last"></m-an>
-<p>The sketch stores the reading from the previous pass. A <b>rising edge</b> is <code>now == 1 &amp;&amp; last == 0</code>. A <b>falling edge</b> is <code>now == 0 &amp;&amp; last == 1</code>. Every other pass is not an edge, no matter how long the switch is held.</p>
-<h3>What happens without it</h3>
+<p class="lead"><code>readButton()</code> reports a level: 1 for as long as the switch is closed. To act once per press, detect the edge, which is the single pass of <code>loop()</code> in which the reading changes.</p>
+<m-an k="edges" t="Edge detection on each pass" d="Step through loop() and compare now with last"></m-an>
+<p>The sketch stores the reading from the previous pass. A <b>rising edge</b> is <code>now == 1 &amp;&amp; last == 0</code>. A <b>falling edge</b> is <code>now == 0 &amp;&amp; last == 1</code>. No other pass is an edge, regardless of how long the switch is held.</p>
+<h3>Level detection compared with edge detection</h3>
 <m-demo id="edge"></m-demo>
-<h3>A reusable function</h3>
-<p>Add this above <code>loop()</code>. It keeps a separate stored reading for each input.</p>
+<h3>Edge detection function</h3>
+<p>Add this function above <code>loop()</code>. It stores a separate previous reading for each input.</p>
 <pre data-run="Edge detection function">#include &lt;me2110.h&gt;
 me2110 robot(1);
 
@@ -210,36 +218,36 @@ void loop() {
   }
   if (e4 == -1) Serial.println("released");
 }</pre>
-<div class="warn"><b>Call it once per input per pass.</b> Each call overwrites the stored reading, so a second call in the same pass never sees the edge.</div>
+<div class="warn"><b>Call <code>edge()</code> once per input per pass.</b> Each call overwrites the stored reading, so a second call in the same pass returns 0.</div>
 <m-body id="edge" only="watch"></m-body>
 </section>
 
 <section id="potentiometer" data-g="Inputs" data-t="Potentiometer">
-<p class="lead">A potentiometer turns shaft angle into a voltage. The kit part is 5 kΩ with about 300° of rotation, and <code>readPOT()</code> returns 0 to 1023.</p>
+<p class="lead">A potentiometer converts shaft angle to a voltage. The kit potentiometer is 5 kΩ with about 300° of rotation, and <code>readPOT()</code> returns 0 to 1023.</p>
 <m-demo id="readPOT"></m-demo>
-<m-fig k="pot" c="Potentiometer on #12. GND and 3.3 V go to the outer terminals, and the wiper goes to A2."></m-fig>
-<p>The resistive track sits between 3.3 V and GND. The wiper divides it in two, and its voltage rises in proportion to the angle. The Teensy converts that voltage to a number.</p>
-<h3>Calibrate it</h3>
-<p>Real parts rarely reach the full range. Some top out near 600.</p>
+<m-fig k="pot" c="Potentiometer on #12. GND and 3.3 V connect to the outer terminals, and the wiper connects to A2."></m-fig>
+<p>The resistive element connects 3.3 V to GND. The wiper contacts it at a point set by the shaft angle and forms a voltage divider, so the wiper voltage is proportional to the angle. The Teensy converts the voltage to a 10-bit number.</p>
+<h3>Calibration</h3>
+<p>Measure the actual range before writing any threshold. Some kit potentiometers reach a maximum reading of only about 600.</p>
 <ol><li>Turn the shaft to one end of the mechanism's travel and record the reading and the angle.</li><li>Repeat at the other end.</li><li>Convert between the two points: <code>float angle = angle1 + (reading - r1) * (angle2 - angle1) / (r2 - r1);</code> Declare the angles as <code>float</code> to avoid integer division.</li></ol>
-<p>A reading near a threshold flickers across it. See <a href="#hysteresis">Thresholds and hysteresis</a>.</p>
+<p>A noisy reading near a threshold crosses it repeatedly. See <a href="#hysteresis">Thresholds and hysteresis</a>.</p>
 </section>
 
 <section id="encoder" data-g="Inputs" data-t="Encoder">
-<p class="lead">The encoder measures rotation without a limit on the number of turns. It produces two square waves a quarter cycle apart. The order in which they change gives the direction.</p>
+<p class="lead">The encoder measures rotation over an unlimited number of turns. Its two channels, A and B, produce square waves offset by a quarter cycle. The order in which the channels change gives the direction.</p>
 <m-demo id="doEncoder"></m-demo>
 <m-fig k="encoder" c="Mechanical quadrature encoder (CTS 288T232R161A2) on #7. Match GND, ENCB and ENCA by label."></m-fig>
-<h3>Set up the interrupts</h3>
-<p>An interrupt pauses <code>loop()</code> for a few microseconds, runs one function, and returns. The encoder needs one for each channel, so no count is lost while the sketch does other work.</p>
+<h3>Interrupt configuration</h3>
+<p>An interrupt pauses <code>loop()</code> for a few microseconds, runs one function, and returns. The encoder requires one interrupt for each channel, so counts are recorded while the sketch executes other code.</p>
 <m-body id="doEncoder" only="steps,code"></m-body>
-<h3>Convert counts to motion</h3>
+<h3>Converting counts to distance</h3>
 <p>Mark the shaft, turn it exactly one revolution, and record the change in <code>encoderCount()</code>. For a wheel of diameter <i>D</i> on the encoder shaft:</p>
 <div class="eq">distance = counts ÷ counts per revolution × π × <i>D</i></div>
-<p>The encoder starts at 0 at power-up and does not know where the mechanism is. Drive to a limit switch first, then store the count there as the zero position.</p>
+<p>The encoder measures relative motion. The count is 0 at power-up, wherever the mechanism is located. To establish a reference, drive the mechanism to a limit switch and store the count at that position as zero.</p>
 </section>
 
 <section id="ultrasonic" data-g="Inputs" data-t="Ultrasonic sensor">
-<p class="lead">The RCWL-1601 sends a burst of sound and times the echo. It measures about 2 to 400 cm. <code>readUltrasonic()</code> returns centimeters, or -1 when no echo returns.</p>
+<p class="lead">The RCWL-1601 emits an ultrasonic pulse and measures the time until the echo returns. Its range is about 2 to 400 cm. <code>readUltrasonic()</code> returns the distance in centimeters, or -1 when no echo returns.</p>
 <m-demo id="readUltrasonic"></m-demo>
 <m-fig k="ultrasonic" c="Ultrasonic sensor on #9. The 3.3 V pin is usually labeled Vcc on the sensor."></m-fig>
 <div class="eq">distance = echo time × 0.0343 cm/µs ÷ 2</div>
@@ -247,10 +255,10 @@ void loop() {
 </section>
 
 <section id="lidar" data-g="Inputs" data-t="LIDAR distance sensor">
-<p class="lead">The VL53L0X times a pulse of infrared light. It has a narrower beam and finer resolution than the ultrasonic sensor, with a shorter range of about 30 to 1000 mm.</p>
+<p class="lead">The VL53L0X measures distance from the travel time of an infrared light pulse. Compared with the ultrasonic sensor, it has a narrower beam and finer resolution, with a shorter range of about 30 to 1000 mm.</p>
 <m-demo id="readLIDAR"></m-demo>
-<m-fig k="lidar" c="LIDAR on #13. This connector has no ground, so the GND wire goes to any GND terminal, here the one on #12."></m-fig>
-<table><tr><th>Return value</th><th>Meaning</th><th>What to do</th></tr><tr><td>About 30 to 1000</td><td>Distance in millimeters</td><td>Use it</td></tr><tr><td>8190</td><td>No target in range</td><td>Treat as clear</td></tr><tr><td>-1</td><td>Sensor missing or not answering</td><td>Check SDA, SCL, GND and the #3 Power Switch</td></tr></table>
+<m-fig k="lidar" c="LIDAR on #13. This connector has no GND terminal, so the GND wire connects to another connector, in this figure #12."></m-fig>
+<table><tr><th>Return value</th><th>Meaning</th><th>Required action</th></tr><tr><td>About 30 to 1000</td><td>Distance in millimeters</td><td>Use the value</td></tr><tr><td>8190</td><td>No target in range</td><td>Treat the path as clear</td></tr><tr><td>-1</td><td>Sensor disconnected or not responding</td><td>Verify SDA, SCL, GND and the #3 Power Switch</td></tr></table>
 <m-body id="readLIDAR" only="how,watch"></m-body>
 </section>
 
