@@ -1,6 +1,5 @@
 // Text from the Logic Sandbox and Training Tasks, reworded to manual/style/ME2110_Language_and_Style_Guide.md at build time.
 // [text in the source repo, text in the manual]. Every row must match. When a row is applied at the source, delete it here.
-// Until the claude/language-pass branches are merged, build from checkouts of those branches.
 module.exports = {
   concepts: [],
   library: [],
