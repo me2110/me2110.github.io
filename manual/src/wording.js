@@ -5,7 +5,7 @@ module.exports = {
   library: [],
   trainer: [],
   pneumatics: [
-    ['The fittings are rated to 87 psi over their full temperature range and can release above 100 psi.', 'The course sets no tank pressure limit. Above 100 psi, the team accepts a risk that a fitting fails, although no such failure is known in the course.'],
+    ['The fittings are rated to 87 psi over their full temperature range and can release above 100 psi.', 'The course sets no tank pressure limit, and the tank holds up to 140 psi. Above 100 psi, the team accepts a risk that a fitting fails, although no such failure is known in the course.'],
     ['Every part', 'Component layout'],
     ['Find it with soapy water', 'Locate the leak with soapy water'],
     ['Push past the seal', 'Insert the tube past the seal'],
