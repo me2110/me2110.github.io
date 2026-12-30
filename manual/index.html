@@ -553,7 +553,7 @@ void loop() {
 <h3 id="pneu-leak">Leak testing</h3>
 <div class="warn"><b>Wear safety glasses.</b> Secure the cylinders with the rods pointing away from people. Release the pressure before tightening or opening any joint.</div>
 <m-pneu views="leak" t="Leak location and repair"></m-pneu>
-<div class="todo"><b>To confirm</b> The hold test limits (2 minutes to settle, then 10 minutes with less than 5 psi lost) and the tightening turns are estimates that require verification on hardware.</div>
+<div class="todo"><b>Not yet verified</b> The hold test limits (2 minutes to settle, then 10 minutes with less than 5 psi lost) and the tightening turns are estimates. They have not been tested on a kit.</div>
 </section>
 
 <section id="outputs-gate" data-g="Outputs" data-t="Competition mode">
@@ -657,7 +657,7 @@ void loop() {
 <p>In the <a href="https://me2110.martinjacobson.com/me2110-logic-sandbox/">Logic Sandbox</a>, open the <b>Hardware</b> tab on the Analysis page, press <b>Open SD log</b> and choose the file. It plots the run on a timeline.</p>
 <h3>Recording variables</h3>
 <ul><li>Add <code>robot.telemetry(true);</code> and <code>robot.watch()</code> to record named variables. See <a href="#telemetry-live">Live telemetry</a>.</li><li>Text from <code>Serial.print()</code> is not logged. Record the variable with <code>robot.watch()</code>.</li><li><code>robot.sdLogging()</code> returns true while a log is being recorded. Use the return value to light the LED on D13.</li></ul>
-<div class="todo"><b>To confirm</b> SD logging has not been tested on hardware yet. The PDF manual shows a sketch that writes its own file with <code>SD.begin()</code>. That sketch is omitted because the library and the sketch would write to the same card concurrently.</div>
+<div class="todo"><b>Not yet verified</b> SD logging has not been tested on hardware. Do not use the PDF manual sketch that writes its own file with <code>SD.begin()</code>, because the library and the sketch would write to the same card at the same time.</div>
 </section>
 <section id="fuses" data-g="Data and debugging" data-t="Fuses and status LEDs">
 <p class="lead">Each power supply on the board has a status LED and a fuse. Turn the #3 Power Switch ON and identify any LED that is off. <a href="#led-diagnosis">Diagnosis by status LED</a> shows the possible causes.</p>
@@ -665,7 +665,7 @@ void loop() {
 <h3>Fuse ratings</h3>
 <table id="fusetable"></table>
 <p>LED 0 is on while the track circuit is closed. The two motor LEDs indicate commands, not supply voltage. If every supply LED is on but one motor does not run, check the fuse for that motor: F5 for M1, F6 for M2.</p>
-<div class="todo"><b>To confirm</b> The PDF manual contradicts itself. Its fuse map and arrows link the Teensy and L298 LEDs to F3 and F4, but its checklist names F5 and F6. It also swaps F7 and F8 between the two. This page follows the function of each fuse in the fuse map. The diagnosis figure in Troubleshooting also assumes that fuses F3, F4 and F7 to F10 follow F1, because the PDF states that Power 1 supplies everything except the motor drivers. Verify both on a driver board.</div>
+<div class="todo"><b>Not yet verified</b> The PDF manual gives two different fuse lists. One links the Teensy and L298 LEDs to F3 and F4, the other to F5 and F6, and they swap F7 and F8. This page uses the first list, which matches the function of each fuse. The LED diagnosis figure also assumes that F3, F4 and F7 to F10 receive power through F1. Neither has been checked on a driver board, so test a fuse for continuity before replacing it.</div>
 </section>
 <section id="troubleshooting" data-g="Data and debugging" data-t="Troubleshooting">
 <p class="lead">First isolate the fault to the hardware or the sketch. Upload the kit test sketch from <b>File &gt; Examples &gt; me2110</b>. If the component operates with the test sketch, the fault is in the robot sketch.</p>
