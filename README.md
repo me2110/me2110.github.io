@@ -8,6 +8,7 @@ Every Pages project repo in the `me2110` org is served under this domain at `/<r
 |---|---|
 | `index.html` | Landing page. Hand-edited |
 | `manual/` | Online mechatronics manual (`index.html`, generated from `manual/src`), the PDF manual, and the ME2110 language and style guide in `manual/style/` |
+| `mechanical-concepts/` | Interactive 3D mechanisms page. Generated, approved tabs only |
 | `thumbs/` | Landing page card pictures |
 
 - Never rename or move a published path. Canvas pages link to them.
