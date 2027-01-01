@@ -63,3 +63,4 @@ details{border-bottom:1px solid var(--rule)}#toc details{border:0}.chapter summa
 .bl-play{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;min-height:48px;min-width:170px;padding:0 24px;border:0;border-radius:10px;background:var(--navy);color:#fff;font:650 17px var(--sans);cursor:pointer}
 @media(max-width:620px){.bl-two{grid-template-columns:1fr;gap:8px}.bl-view{height:205px}.bl-p+.bl-p .bl-view{height:280px}.bl-play{width:100%}.bl-res{margin-top:4px!important}}
 @media print{.bl{display:none}}
+@media(max-width:620px){.p3wrap .tabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.p3wrap .tabs button{flex:none}}

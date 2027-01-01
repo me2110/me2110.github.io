@@ -50,7 +50,7 @@
 <m-fig k="pneumatic" c="Pneumatic circuit. 4 mm tube (black) runs from the pump to the tank, and 6 mm tube (blue) runs from the tank to the valve and cylinder."></m-fig>
 <m-photo s="pneu-kit.jpg" c="Tank, cylinders, valves, T-connector and tubing."></m-photo>
 <p>To control two cylinders independently, place the T-connector between the tank and the two valves. To extend two cylinders together, place it after one valve. Both layouts share one tank, so every stroke of either cylinder reduces the force available to both.</p>
-<p>Incorrect sealing is the most common cause of leaks. See <a href="#pneu-build">Leak-free pneumatic assembly</a>, or open the <a href="https://me2110.martinjacobson.com/me2110-logic-sandbox/pneumatics/">pneumatic circuit assembly page</a> on a phone during assembly.</p>
+<p>Incorrect sealing is the most common cause of leaks. See <a href="#pneu-build">Leak-free pneumatic assembly</a>. It shows every joint in 3D, one step at a time.</p>
 <h3>Valve wiring</h3>
 <m-fig k="valves" c="Two valves on DO1 and DO2 of #6."></m-fig>
 <h3>Charging the tank</h3>
@@ -60,24 +60,11 @@
 <section id="pneu-build" data-g="Outputs" data-t="Leak-free pneumatic assembly">
 <p class="lead">The circuit has 23 joints of three types, and each type has a different sealing method. Tape on a parallel thread causes a leak.</p>
 <table><tr><th>Joint</th><th>Location</th><th>Sealing method</th><th>Tape</th></tr><tr><td><b>Ring joint</b> (G thread)</td><td>Tank, distributor, gauge, cylinders</td><td>A sealing ring compressed under the hex. The one-way pump fitting has a built-in seal</td><td><b>Never</b></td></tr><tr><td><b>NPT joint</b></td><td>Valve ports P and A</td><td>Tape between the tapered threads</td><td><b>Always</b></td></tr><tr><td><b>Tube joint</b></td><td>Every push-to-connect fitting</td><td>A rubber seal around a clean, square-cut tube end</td><td>Never</td></tr></table>
-<m-photo s="pn-joint-map.png" w="780" c="The 23 joints in the circuit: ring joints in magenta, NPT joints in gold, tube joints as white dots."></m-photo>
-<h3>Thread identification</h3>
-<m-photo s="pn-thread-types.png" w="620" c="Parallel G thread (left) and tapered NPT thread (right). The NPT thread diameter decreases toward the tip."></m-photo>
-<h3>Sealing G threads and NPT threads</h3>
-<p>A parallel G thread clamps the fitting but does not seal. The ring under the hex seals when it is compressed flat against the port face. Tape on a G thread collects under the hex and prevents the ring from seating, so air escapes between the ring and the face.</p>
-<m-photo w="560" s="pn-ring-joint.png" c="Correct ring joint, without tape. The ring is flat against the port face."></m-photo>
-<m-photo w="560" s="pn-ring-joint-taped.png" c="Taped G thread. Air escapes under the hex."></m-photo>
-<m-photo s="pn-npt-joint.png" w="560" c="Correct NPT joint. Tape fills the clearance between the threads, which is exaggerated in this figure. The space under the hex is normal."></m-photo>
-<h3>Joint assembly</h3>
-<p>Select a section of the circuit, then follow each step. Drag to rotate the view. The <a href="https://me2110.martinjacobson.com/me2110-logic-sandbox/pneumatics/">pneumatic circuit assembly page</a> shows the same steps in a larger view.</p>
-<m-pneu views="exploded,gauge,outlet,cylinder,valve,tube,circuit" t="Three-dimensional assembly procedure"></m-pneu>
-<div class="printonly"><m-photo s="pn-exploded.png" w="780" c="Exploded view of the circuit. Magenta marks every sealing part."></m-photo></div>
-<h3>Component inspection</h3>
-<p>Used components often have old tape, cut rings or crushed tube ends. Inspect these six components and identify the required repair.</p>
-<m-pneu views="check" t="Inspection of six components"></m-pneu>
-<h3 id="pneu-leak">Leak testing</h3>
 <div class="warn"><b>Wear safety glasses.</b> Secure the cylinders with the rods pointing away from people. Release the pressure before tightening or opening any joint.</div>
-<m-pneu views="leak" t="Leak location and repair"></m-pneu>
+<p>Select <b>Next</b> to build, inspect and leak test the circuit one step at a time. Drag to rotate the view.</p>
+<span id="pneu-leak" data-view="leak"></span>
+<m-pneu views="circuit,exploded,seal,gauge,outlet,cylinder,valve,tube,check,leak" t="Three-dimensional assembly, inspection and leak test"></m-pneu>
+<div class="printonly"><m-photo s="pn-joint-map.png" w="780" c="The 23 joints in the circuit: ring joints in magenta, NPT joints in gold, tube joints as white dots."></m-photo><m-photo s="pn-thread-types.png" w="620" c="Parallel G thread (left) and tapered NPT thread (right). The NPT thread diameter decreases toward the tip."></m-photo><m-photo w="560" s="pn-ring-joint.png" c="Correct ring joint, without tape. The ring is flat against the port face."></m-photo><m-photo w="560" s="pn-ring-joint-taped.png" c="Taped G thread. Air escapes under the hex."></m-photo><m-photo s="pn-npt-joint.png" w="560" c="Correct NPT joint. Tape fills the clearance between the threads, which is exaggerated in this figure. The space under the hex is normal."></m-photo><m-photo s="pn-exploded.png" w="780" c="Exploded view of the circuit. Magenta marks every sealing part."></m-photo></div>
 <div class="todo"><b>Not yet verified</b> The hold test limits (2 minutes to settle, then 10 minutes with less than 5 psi lost) and the tightening turns are estimates. They have not been tested on a kit.</div>
 </section>
 

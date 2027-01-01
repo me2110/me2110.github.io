@@ -6,6 +6,8 @@ module.exports = {
   trainer: [],
   pneumatics: [
     ['Every part', 'Component layout'],
+    ['Ring or tape?', 'Thread sealing'],
+    ['Where it seals', 'Joint locations'],
     ['Find it with soapy water', 'Locate the leak with soapy water'],
     ['Push past the seal', 'Insert the tube past the seal'],
     ['Repair with the pressure out', 'Release the pressure and repair the joint'],

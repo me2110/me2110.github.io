@@ -188,8 +188,11 @@ const PINS = [['D0', '#8', 'Switch input 7, or SPI1 CS1', 'readButton(7)'], ['D1
 
 // 3D views of the pneumatic circuit. Mounted when they scroll near the screen. On paper, the steps print as text.
 function pneu(views, title) {
-  const P3 = window.Pneumatics3D, el = h('div', { class: 'p3d', role: 'group', 'aria-label': title }); let v = null;
-  const io = new IntersectionObserver(es => { if (!v && es.some(e => e.isIntersecting)) { io.disconnect(); try { v = P3.mount(el, { views, view: views[0], step: 0 }); } catch (e) { console.error(e); el.append(h('p', null, 'The 3D view did not start. Follow the figures on this page.')); } } }, { rootMargin: '300px' });
+  const P3 = window.Pneumatics3D, el = h('div', { class: 'p3d', role: 'group', 'aria-label': title }); let v = null, want = views[0];
+  // a link such as #pneu-leak opens its own view. On a phone the tabs are one row, so the selected tab stays in sight
+  el.openView = id => { want = id; if (v) v.go(id); };
+  const onStep = () => setTimeout(() => { const t = $('.tabs', el), b = t && $('[aria-selected=true]', t); if (b) t.scrollLeft = b.offsetLeft - t.offsetLeft - (t.clientWidth - b.offsetWidth) / 2; });
+  const io = new IntersectionObserver(es => { if (!v && es.some(e => e.isIntersecting)) { io.disconnect(); try { v = P3.mount(el, { views, view: want, step: 0, onStep }); } catch (e) { console.error(e); el.append(h('p', null, 'The 3D view did not start. Follow the figures on this page.')); } } }, { rootMargin: '300px' });
   io.observe(el); live.push({ box: el, api: { stop() { io.disconnect(); if (v) v.destroy(); } } });
   const pr = h('div', { class: 'printonly' }, views.map(id => { const w = P3.views.find(k => k.id === id); return [h('h4', null, w.name), h('ol', null, w.steps.map(s => h('li', { html: `<b>${s.title}.</b> ` + md0(s.text.join(' ')) + (s.quiz ? ` <i>${s.quiz.why}</i>` : '') })))]; }).flat());
   return h('div', { class: 'p3wrap' }, el, pr);
@@ -289,7 +292,7 @@ function show(id, focus) {
     const on = $('[aria-current]', nav); if (on) { const g = on.closest('details'); if (g) g.open = true; const r = on.getBoundingClientRect(), b = nav.getBoundingClientRect(); if (r.top < b.top || r.bottom > b.bottom) nav.scrollTop += r.top - b.top - 80; }
   }
   document.body.classList.remove('menu'); $('#menub').setAttribute('aria-expanded', 'false');
-  const t = anchor !== c.id && anchor && book.querySelector('#' + CSS.escape(anchor)); if (t) t.scrollIntoView(); else scrollTo(0, 0);
+  const t = anchor !== c.id && anchor && book.querySelector('#' + CSS.escape(anchor)); if (t) { t.scrollIntoView(); if (t.dataset.view) $('.p3d', book).openView(t.dataset.view); } else scrollTo(0, 0);
   if (focus) $('h2.ct', book).focus({ preventScroll: true });
 }
 groups.forEach(g => nav.append(h('details', { open: g !== 'Library functions' }, h('summary', null, g), h('ul', null, chapters.filter(c => c.group === g).map(c => h('li', null, h('a', { href: '#' + c.id, id: 't-' + c.id }, label(c))))))));
