@@ -195,12 +195,20 @@ function pneu(views, title) {
   return h('div', { class: 'p3wrap' }, el, pr);
 }
 
+// limit switch mounting: starts when it comes near the screen
+function bypass() {
+  const el = h('div', { class: 'bl' }); let v = null;
+  const io = new IntersectionObserver(es => { if (!v && es.some(e => e.isIntersecting)) { io.disconnect(); v = window.BYPASS(el, window.BypassModel); } }, { rootMargin: '300px' });
+  io.observe(el); live.push({ box: el, api: { stop() { io.disconnect(); if (v) v.stop(); } } });
+  return el;
+}
+
 // ------------------------------------------------------------------ definitions
 // The first use of each term in a chapter opens its definition. The terms come from the style guide.
 const TERMS = window.ManualTerms, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), WORDS = new Map();
 TERMS.forEach(t => t.m.forEach(w => WORDS.set(w.toLowerCase(), t)));
 const TERMRE = new RegExp(`(?<![\\w-])(${[...WORDS.keys()].sort((a, b) => b.length - a.length).map(esc).join('|')})(s?)(?![\\w-])`, 'gi');
-const PLAIN = 'a,b,code,pre,button,summary,h2,h3,h4,th,svg,.crumb,.eq,.sig,.tok-st,.ldemowrap,.tool,.wlwave,.p3wrap,.printonly,.todo';
+const PLAIN = 'a,b,code,pre,button,summary,h2,h3,h4,th,svg,.crumb,.eq,.sig,.tok-st,.ldemowrap,.tool,.wlwave,.p3wrap,.bl,.printonly,.todo';
 function markTerms(s, id, fn) {
   // function pages leave out the basic terms: input, output, sketch
   const done = new Set(TERMS.filter(t => t.ch === id || fn && /^(Input|Output|Sketch)$/.test(t.t)));
@@ -249,7 +257,7 @@ function make(c) {
   if (e) { if (e.sig) s.append(h('pre', { class: 'sig' }, e.sig)); s.append(h('p', { class: 'lead', html: md(e.sum) })); if (e.demo) s.append(demoOf(e.id)); s.append(...body(e)); }
   const cap = (text, node, cls) => h('figure', { class: cls || '' }, node, h('figcaption', { html: `<b>Figure ${c.num}.${++fig}</b> ${text}` }));
   // in document order, so the figure numbers follow the page
-  $$('m-fig,m-photo,m-an,m-tr,m-demo,m-body,m-board,m-live,m-fuses,m-leds,m-pneu,pre', s).forEach(n => {
+  $$('m-fig,m-photo,m-an,m-tr,m-demo,m-body,m-board,m-live,m-fuses,m-leds,m-pneu,m-bypass,pre', s).forEach(n => {
     const a = k => n.getAttribute(k), t = n.localName; let r = null;
     if (t === 'm-fig') r = cap(a('c'), TF.node(a('k')), 'wire ' + a('k'));
     else if (t === 'm-photo') { const w = IMG[a('s')].w, max = a('w') ? +a('w') : Math.min(w, 560); r = cap(a('c'), h('img', { src: IMG[a('s')].src, width: w, height: IMG[a('s')].h, alt: a('c'), style: `max-width:min(100%,${max}px)` }), 'photo'); }
@@ -258,6 +266,7 @@ function make(c) {
     else if (t === 'm-demo') r = demoOf(a('id'));
     else if (t === 'm-body') { n.replaceWith(...body(ENTRY(a('id')), a('only') ? a('only').split(',') : ['how', 'steps', 'watch', 'trade', 'code', 'builder', 'see'])); return; }
     else if (t === 'm-board') r = boardTool(); else if (t === 'm-live') r = liveTool(); else if (t === 'm-fuses') r = fuseTool(); else if (t === 'm-leds') r = ledTool();
+    else if (t === 'm-bypass') r = cap(a('c'), bypass());
     else if (t === 'm-pneu') r = pneu(a('views').split(','), a('t'));
     else if (n.closest('.lcodewrap,.ldemowrap') || n.classList.contains('sig')) return; else r = code(n.textContent, !!a('data-run'), a('data-lang') === 'text');
     n.replaceWith(r);

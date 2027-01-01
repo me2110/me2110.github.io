@@ -161,8 +161,8 @@ for (int i = 0; i &lt; 5; i++) {   // runs 5 times: i = 0, 1, 2, 3, 4
 <m-tr k="failanim"></m-tr>
 <table><tr><th>Condition</th><th>Wired to NO</th><th>Wired to NC</th></tr><tr><td>Released</td><td>0</td><td>1</td></tr><tr><td>Pressed</td><td>1</td><td>0</td></tr><tr class="fault"><td>Cut wire or loose terminal</td><td>0: same as released, motion continues</td><td>0: same as pressed, motion stops</td></tr></table>
 <h3 id="switch-mount">Mounting and overtravel</h3>
-<p>A limit switch measures position and cannot carry an impact load. The lever travels only a few millimeters, and a robot coasts farther than that after its motors turn off. Mount the switch beside the path so the moving part slides past the lever, and add a rigid hard stop to carry the load.</p>
-<m-tr k="bumpanim"></m-tr>
+<p>A robot keeps moving after a limit switch closes. The switch has only 1.5 mm of travel left at that point, so direct contact damages it. Turn the switch 90° and let a lever swing past it. Add a rigid hard stop to carry the impact.</p>
+<m-bypass c="Direct contact compared with a bypass lever. The black mark shows the travel available after the click. A rubber band returns the lever."></m-bypass>
 <h3>Wiring</h3>
 <p>The board accepts eight switches in addition to the track input. Assign inputs 2 to 7 before inputs 8 and 9.</p>
 <div class="figgrid"><m-fig k="switch23" c="Inputs 2 and 3 on the encoder port (#7). Available only when no encoder is connected."></m-fig><m-fig k="switch47" c="Inputs 4 to 7 on the SPI port (#8). The ground wires connect to GND on #7. An encoder can remain connected."></m-fig><m-fig k="switch89" c="Inputs 8 and 9 on the analog port (#11). These inputs are less reliable, so assign them last."></m-fig><m-fig k="track" c="The track input (#1). A pushbutton simulates the track during bench testing."></m-fig></div>

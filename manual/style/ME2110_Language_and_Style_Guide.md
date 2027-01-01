@@ -200,6 +200,18 @@ Precision applies to the engineering. It is not a reason to remove personality t
 - Respect `prefers-reduced-motion`. Every animation has a pause control and gives its result as text.
 - No en or em dashes. No exclamation points outside the instructor's own encouragement.
 
+## Animated figures
+
+The manual must take no effort to operate. The limit switch figure in the Switches chapter is the pattern.
+
+1. **Teach one idea in each figure.** Move a second idea to its own figure or to the text.
+2. **Give the figure one Play button.** Leave out sliders, option panels, view controls and numbered legends.
+3. **Show the mistake and the correct version together.** Run both from the same button, with the same motion.
+4. **Show the quantity that matters as a line that grows.** Mark the limit on the line, and put the value beside it.
+5. **State the result in one short sentence** under each picture, such as "The switch is damaged."
+6. **Keep the text above the figure to three or four sentences,** and the caption to what the marks mean.
+7. **Draw mechanisms in the plywood finish with dark outlines,** the same as the Mechanical concepts page.
+
 ## Before and after
 
 | Before | After |
