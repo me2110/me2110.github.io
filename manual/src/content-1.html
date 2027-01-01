@@ -169,6 +169,10 @@ for (int i = 0; i &lt; 5; i++) {   // runs 5 times: i = 0, 1, 2, 3, 4
 <p>The figures show NO wiring. For a switch that stops motion, move the signal wire from NO to NC. GND remains on COM.</p>
 <h3>Reading switches in code</h3>
 <p>Read each switch once at the top of <code>loop()</code> and store the value. See <a href="#fn-readButton">readButton()</a>, <a href="#debounce">Debouncing</a> and <a href="#edge">Rising and falling edges</a>.</p>
+<h3 id="switch-extender">Example: two-stage extender</h3>
+<p>One motor winds one cord, and the cord pulls out both plywood stages. A flag cut into the first stage presses a limit switch on the frame when the arm is fully extended. The flag slides across the roller, so the arm can coast without loading the switch.</p>
+<p>The chart shows the program as three <a href="#statemachine">states</a>. Each box is a state with its output, and each label is the condition that starts the next state. The switch is wired NC, so <code>readButton(4)</code> changes from 1 to 0 when the flag presses it.</p>
+<m-ext k="switch" c="Two-stage extender with one continuous cord. Switch 4 stops the motor."></m-ext>
 </section>
 
 <section id="debounce" data-g="Inputs" data-t="Debouncing" data-con="debounce">
@@ -231,6 +235,10 @@ void loop() {
 <p>Measure the actual range before writing any threshold. Some kit potentiometers reach a maximum reading of only about 600.</p>
 <ol><li>Turn the shaft to one end of the mechanism's travel and record the reading and the angle.</li><li>Repeat at the other end.</li><li>Convert between the two points: <code>float angle = angle1 + (reading - r1) * (angle2 - angle1) / (r2 - r1);</code> Declare the angles as <code>float</code> to avoid integer division.</li></ol>
 <p>A noisy reading near a threshold crosses it repeatedly. See <a href="#hysteresis">Thresholds and hysteresis</a>.</p>
+<h3>Example: measure the angle of an arm</h3>
+<p>A potentiometer on a pivot measures the angle of an arm. Here the frame of the <a href="#switch-extender">two-stage extender</a> turns the potentiometer shaft as motor 2 raises it. The reading changes by about 3.4 for each degree, so a 25° tilt raises the reading from 300 to 385.</p>
+<p>Record the reading with the arm level and again at the target angle, then use the second value in the program. Install the potentiometer so that the full motion of the arm stays inside its 300° range.</p>
+<m-ext k="pot" c="Two-stage extender on a pivot. The potentiometer stops motor 2, and switch 4 stops motor 1."></m-ext>
 </section>
 
 <section id="encoder" data-g="Inputs" data-t="Encoder">
@@ -244,6 +252,10 @@ void loop() {
 <p>Mark the shaft, turn it exactly one revolution, and record the change in <code>encoderCount()</code>. For a wheel of diameter <i>D</i> on the encoder shaft:</p>
 <div class="eq">distance = counts ÷ counts per revolution × π × <i>D</i></div>
 <p>The encoder measures relative motion. The count is 0 at power-up, wherever the mechanism is located. To establish a reference, drive the mechanism to a limit switch and store the count at that position as zero.</p>
+<h3>Example: extend to a set count</h3>
+<p>The <a href="#switch-extender">two-stage extender</a> from the Switches chapter can stop at any length when an encoder replaces the limit switch. The encoder turns with the spool, and each turn winds 63 mm of cord. At 24 counts per turn, 72 counts equal three turns, or 188 mm of travel.</p>
+<p>Set the count to zero with the arm fully retracted. The encoder measures the spool and not the arm, so a slack or slipping cord causes a position error.</p>
+<m-ext k="encoder" c="Two-stage extender with an encoder on the spool shaft. The motor stops at 72 counts."></m-ext>
 </section>
 
 <section id="ultrasonic" data-g="Inputs" data-t="Ultrasonic sensor">
@@ -252,6 +264,10 @@ void loop() {
 <m-fig k="ultrasonic" c="Ultrasonic sensor on #9. The 3.3 V pin is usually labeled Vcc on the sensor."></m-fig>
 <div class="eq">distance = echo time × 0.0343 cm/µs ÷ 2</div>
 <m-body id="readUltrasonic" only="how,watch"></m-body>
+<h3>Example: measure the length of an arm</h3>
+<p>An ultrasonic sensor on the frame can measure the travel of the <a href="#switch-extender">two-stage extender</a>. It points at a flat plate on the tip of the arm, and the distance grows as the stages slide out. The sensor stays on the frame, so no wires move with the arm.</p>
+<p>The sound beam widens with distance and can return an echo from a closer part. Compare the reading with a ruler at full travel, and treat a reading of -1 as no echo.</p>
+<m-ext k="ultrasonic" c="Two-stage extender with an ultrasonic sensor on the frame. The motor stops at 26 cm."></m-ext>
 </section>
 
 <section id="lidar" data-g="Inputs" data-t="LIDAR distance sensor">
@@ -260,6 +276,10 @@ void loop() {
 <m-fig k="lidar" c="LIDAR on #13. This connector has no GND terminal, so the GND wire connects to another connector, in this figure #12."></m-fig>
 <table><tr><th>Return value</th><th>Meaning</th><th>Required action</th></tr><tr><td>About 30 to 1000</td><td>Distance in millimeters</td><td>Use the value</td></tr><tr><td>8190</td><td>No target in range</td><td>Treat the path as clear</td></tr><tr><td>-1</td><td>Sensor disconnected or not responding</td><td>Verify SDA, SCL, GND and the #3 Power Switch</td></tr></table>
 <m-body id="readLIDAR" only="how,watch"></m-body>
+<h3>Example: measure the length of an arm</h3>
+<p>A LIDAR sensor can measure the length of the <a href="#switch-extender">two-stage extender</a> in millimeters. It points at a flat plate on the tip of the arm, and the distance grows as the stages slide out. The sensor stays on the frame, so no wires move with the arm.</p>
+<p>A reading of 8190 means no target, and it is larger than 270. Accept only readings from 30 to 1000, or a missed target stops the motor too early.</p>
+<m-ext k="lidar" c="Two-stage extender with a LIDAR sensor on the frame. The motor stops at 270 mm."></m-ext>
 </section>
 
 <section id="smooth" data-g="Inputs" data-t="Smoothing sensor readings" data-full="smooth"></section>

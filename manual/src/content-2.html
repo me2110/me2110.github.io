@@ -35,6 +35,10 @@
 <h3>Wiring</h3>
 <m-fig k="solenoid" c="Solenoid on output DO1 of #6. The solenoid has no polarity, so either lead connects to the plus terminal."></m-fig>
 <m-demo id="digital"></m-demo>
+<h3>Example: ratchet drive</h3>
+<p>A solenoid can wind the cord of the <a href="#switch-extender">two-stage extender</a> one tooth at a time. Each pull lifts a pawl that turns the spool by one tooth, or 4 mm of cord. A second pawl holds the spool while the plunger drops back onto its printed stop. The stop keeps the plunger in the solenoid and returns it to the same start position for every pull.</p>
+<p>The program repeats PULL and RELEASE until the flag opens switch 4. A full extension takes 45 pulls, and each pull has little force, so keep the arm light and the guides free.</p>
+<m-ext k="solenoid" c="Two-stage extender with a solenoid ratchet. Switch 4 ends the pulls."></m-ext>
 </section>
 
 <section id="pneumatics" data-g="Outputs" data-t="Pneumatics">
