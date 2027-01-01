@@ -205,6 +205,12 @@ function bypass() {
   io.observe(el); live.push({ box: el, api: { stop() { io.disconnect(); if (v) v.stop(); } } });
   return el;
 }
+function mech(kind) {
+  const el = h('div', { class: 'bl mc' }); let v = null;
+  const io = new IntersectionObserver(es => { if (!v && es.some(e => e.isIntersecting)) { io.disconnect(); v = window.MECH[kind](el, window.MechData[kind], window.BypassModel.wood); } }, { rootMargin: '300px' });
+  io.observe(el); live.push({ box: el, api: { stop() { io.disconnect(); if (v) v.stop(); } } });
+  return el;
+}
 
 // ------------------------------------------------------------------ definitions
 // The first use of each term in a chapter opens its definition. The terms come from the style guide.
@@ -260,7 +266,7 @@ function make(c) {
   if (e) { if (e.sig) s.append(h('pre', { class: 'sig' }, e.sig)); s.append(h('p', { class: 'lead', html: md(e.sum) })); if (e.demo) s.append(demoOf(e.id)); s.append(...body(e)); }
   const cap = (text, node, cls) => h('figure', { class: cls || '' }, node, h('figcaption', { html: `<b>Figure ${c.num}.${++fig}</b> ${text}` }));
   // in document order, so the figure numbers follow the page
-  $$('m-fig,m-photo,m-an,m-tr,m-demo,m-body,m-board,m-live,m-fuses,m-leds,m-pneu,m-bypass,pre', s).forEach(n => {
+  $$('m-fig,m-photo,m-an,m-tr,m-demo,m-body,m-board,m-live,m-fuses,m-leds,m-pneu,m-bypass,m-mech,pre', s).forEach(n => {
     const a = k => n.getAttribute(k), t = n.localName; let r = null;
     if (t === 'm-fig') r = cap(a('c'), TF.node(a('k')), 'wire ' + a('k'));
     else if (t === 'm-photo') { const w = IMG[a('s')].w, max = a('w') ? +a('w') : Math.min(w, 560); r = cap(a('c'), h('img', { src: IMG[a('s')].src, width: w, height: IMG[a('s')].h, alt: a('c'), style: `max-width:min(100%,${max}px)` }), 'photo'); }
@@ -270,6 +276,7 @@ function make(c) {
     else if (t === 'm-body') { n.replaceWith(...body(ENTRY(a('id')), a('only') ? a('only').split(',') : ['how', 'steps', 'watch', 'trade', 'code', 'builder', 'see'])); return; }
     else if (t === 'm-board') r = boardTool(); else if (t === 'm-live') r = liveTool(); else if (t === 'm-fuses') r = fuseTool(); else if (t === 'm-leds') r = ledTool();
     else if (t === 'm-bypass') r = cap(a('c'), bypass());
+    else if (t === 'm-mech') r = cap(a('c'), mech(a('k')));
     else if (t === 'm-pneu') r = pneu(a('views').split(','), a('t'));
     else if (n.closest('.lcodewrap,.ldemowrap') || n.classList.contains('sig')) return; else r = code(n.textContent, !!a('data-run'), a('data-lang') === 'text');
     n.replaceWith(r);

@@ -65,3 +65,9 @@ details{border-bottom:1px solid var(--rule)}#toc details{border:0}.chapter summa
 @media(max-width:620px){.bl-two{grid-template-columns:1fr;gap:8px}.bl-view{height:205px}.bl-p+.bl-p .bl-view{height:280px}.bl-play{width:100%}.bl-res{margin-top:4px!important}}
 @media print{.bl{display:none}}
 @media(max-width:620px){.p3wrap .tabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.p3wrap .tabs button{flex:none}}
+/* solenoid latch and air force figures */
+.mc-two{grid-template-columns:1.15fr 1fr;align-items:end}.mc-bars{position:relative;display:flex;gap:8px;height:340px;border-bottom:0}.mc-c{flex:1;display:flex;flex-direction:column;min-width:0}.mc-t{flex:1;display:flex;flex-direction:column;justify-content:flex-end;border-bottom:2px solid #c9ced5}.mc-c i{display:block;background:#1F6FC4;border-radius:5px 5px 0 0}.mc-c.no i{background:#C62828}.mc-c b{font:650 13px/22px var(--sans);text-align:center;white-space:nowrap}.mc-c.no b{margin-bottom:-24px;color:#fff;position:relative;z-index:1}.mc-c>span{height:22px;font-size:14px;line-height:24px;text-align:center;color:var(--ink2)}
+.mc-need{position:absolute;left:0;right:0;border-top:2.5px dashed #1E2329}.mc-need span{position:absolute;left:4px;top:5px;background:#fff;border-radius:4px;padding:0 6px;font:650 14px/22px var(--sans)}
+@media(max-width:620px){.mc-two{grid-template-columns:1fr}.mc-two .bl-view{height:290px!important}.mc-bars{height:210px;gap:5px}.mc-c b{font-size:11.5px}}
+.mc .bl-res{min-height:3.2em}
+.mc-tag{position:absolute;transform:translate(-50%,-50%);font:650 14px/18px var(--sans);color:#1E2329;padding:0 2px;white-space:nowrap}.mc-lead{position:absolute;height:0;border-top:2px solid #1E2329;transform-origin:0 50%}@media(max-width:620px){.mc-tag{font-size:12px}}

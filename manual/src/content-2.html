@@ -23,12 +23,15 @@
 <p class="lead">A solenoid pulls a steel plunger into a coil when the coil is energized, which means current flows through it. The pull force increases sharply as the plunger approaches the fully retracted position, so the starting position has more effect on force than the solenoid size.</p>
 <m-an k="solenoid" t="Pull force and plunger position" d="Set the plunger extension, then energize the coil"></m-an>
 <h3>Force and stroke</h3>
-<p>At full extension the ¼ in plunger solenoid pulls with 0.83 N (3 oz), the weight of a 3 oz Kit Kat. At 10% of its stroke it pulls with 5.5 N (20 oz). Add a mechanical stop so the plunger starts near the retracted position, and use a lever if the mechanism requires more travel.</p>
+<p>At full extension the ¼ in plunger solenoid pulls with 0.83 N (3 oz), the weight of a 3 oz Kit Kat. At 10% of its stroke it pulls with 5.5 N (20 oz). Use a lever if the mechanism requires more travel.</p>
+<p><b>Retain the plunger.</b> The plunger is not attached to the solenoid and falls out under its own weight. Add a plunger stop below it. The stop also sets the same starting position before every pull, which makes the pull force repeatable. Place the stop so the plunger starts near the retracted position.</p>
 <p>The 11 mm plunger solenoid does not produce more force at every position. At 0.5 in of extension, both solenoids pull with less than 1 N. Start the 11 mm plunger at less than 50% of its stroke.</p>
 <table><tr><th></th><th>¼ in plunger</th><th>11 mm plunger</th></tr><tr><td>McMaster-Carr part</td><td>69905K114</td><td>69905K116</td></tr><tr><td>Stroke</td><td>0.5 in (12.7 mm)</td><td>1.0 in (25.4 mm)</td></tr><tr><td>Force at 100% stroke</td><td>3 oz (0.83 N)</td><td>1 oz (0.28 N)</td></tr><tr><td>Force at 10% stroke</td><td>20 oz (5.5 N)</td><td>28 oz (7.8 N)</td></tr><tr><td>Return</td><td>None. Requires a spring or gravity</td><td>None. Requires a spring or gravity</td></tr></table>
 <div class="figgrid"><m-photo s="sol-small.png" c="¼ in plunger solenoid."></m-photo><m-photo s="sol-large.png" c="11 mm plunger solenoid."></m-photo></div>
 <h3>Solenoid-actuated release mechanisms</h3>
 <p>The low force and short stroke suit a solenoid to releasing stored energy. The solenoid retracts a pin or latch, and a spring, rubber band or falling weight moves the load. Constrain the latch in five degrees of freedom so it can only translate along its axis. A latch that can tilt or lift can release before the start signal.</p>
+<p>Both mechanisms below carry the same 150 g load. The solenoid alone cannot raise it. With a latch, two stretched rubber bands raise it.</p>
+<m-mech k="latch" c="A solenoid alone compared with a solenoid that releases two rubber bands. A plunger stop holds each plunger."></m-mech>
 <h3>Wiring</h3>
 <m-fig k="solenoid" c="Solenoid on output DO1 of #6. The solenoid has no polarity, so either lead connects to the plus terminal."></m-fig>
 <m-demo id="digital"></m-demo>
@@ -42,6 +45,7 @@
 <p>The rod remains extended only while the output is on. The valve requires about 25 psi in the tank to shift.</p>
 <h3>Sizing for the final stroke</h3>
 <p>The first stroke produces 170 N (38 lbf), about the weight of a full 5 gallon water bottle. The force decreases linearly to 0 over 10 cycles, or 17 N per cycle. The stroke remains 50 mm. Design a mechanism that operates five times for the fifth stroke, 102 N (23 lbf), about the weight of a packed carry-on bag.</p>
+<m-mech k="air" c="The same 1.4 kg load on every stroke. The dashed line shows the force that raises it with this lever."></m-mech>
 <p>The return spring retracts the rod with a constant 6 N (1.3 lbf), the weight of a full 20 oz bottle of soda. It cannot retract a load. Use gravity, rubber bands or a second mechanism to return the load.</p>
 <table><tr><th>Cylinder</th><th>Festo ESNU-20-50-P-A</th></tr><tr><td>Bore</td><td>20 mm</td></tr><tr><td>Stroke</td><td>50 mm</td></tr><tr><td>Force, first stroke</td><td>170 N</td></tr><tr><td>Return force</td><td>6 N</td></tr><tr><td>Positions</td><td>Fully extended or fully retracted</td></tr></table>
 <h3>Needle valve</h3>
